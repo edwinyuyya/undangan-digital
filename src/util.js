@@ -65,7 +65,9 @@ function toCSV(rows) {
 // Token bertanda tangan HMAC untuk cookie sesi (tanpa library tambahan).
 function loadSecret() {
   if (process.env.SECRET) return process.env.SECRET;
-  const f = path.join(__dirname, '..', 'data', '.secret');
+  // Disimpan di folder yang sama dengan database supaya ikut volume permanen (mis. di Railway).
+  const dbPath = process.env.DB_PATH || path.join(__dirname, '..', 'data', 'undangan.db');
+  const f = path.join(path.dirname(dbPath), '.secret');
   try { return fs.readFileSync(f, 'utf8').trim(); } catch {}
   const s = crypto.randomBytes(32).toString('hex');
   fs.mkdirSync(path.dirname(f), { recursive: true });

@@ -22,6 +22,8 @@ app.use((req, res, next) => {
   next();
 });
 
+app.get('/healthz', (req, res) => res.json({ ok: true }));
+
 app.use('/vendor/jsQR.js', (req, res) => res.sendFile(path.join(__dirname, 'node_modules', 'jsqr', 'dist', 'jsQR.js')));
 app.use(express.static(PUBLIC, { index: false, maxAge: '1h' }));
 
@@ -45,6 +47,8 @@ app.use((err, req, res, next) => {
 });
 
 if (require.main === module) {
+  // SEED_DEMO=1: isi data contoh bila database masih kosong (untuk server demo).
+  if (process.env.SEED_DEMO === '1' && !require('./src/db').get('SELECT 1 FROM events LIMIT 1')) require('./src/seed');
   app.listen(PORT, () => {
     console.log(`Undangan Digital berjalan di http://localhost:${PORT}`);
     if (!process.env.ADMIN_PASSWORD) console.log('PERINGATAN: ADMIN_PASSWORD belum diset, memakai "admin123".');
