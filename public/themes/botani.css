@@ -1,21 +1,39 @@
-/* Tema: Botani — hijau sage & terakota, nuansa taman. Cocok untuk pernikahan outdoor / acara umum. */
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=DM+Sans:wght@400;500;700&display=swap');
+/* Tema: Botani — hijau hutan gelap, krem, dan kuningan. Nuansa taman di malam hari. Cocok untuk garden party dan pernikahan outdoor. */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=DM+Sans:wght@400;500;700&display=swap');
 :root {
-  --bg: #f4f2ea; --bg-alt: #e6eadf; --surface: #fbfaf5; --page-bg: #cdd6c4;
-  --ink: #26302a; --muted: #66705f; --accent: #5d7a5f; --accent-ink: #fbfaf5;
-  --line: rgba(38, 48, 42, .14);
+  --bg: #1F2C25; --bg-alt: #19251F; --surface: #263730; --page-bg: #121A16;
+  --ink: #EFE8D8; --muted: #A7B2A0; --accent: #C9A66B; --accent-ink: #1A241F;
+  --line: rgba(239, 232, 216, .14);
   --font-display: 'Fraunces', Georgia, serif;
   --font-body: 'DM Sans', system-ui, sans-serif;
   --font-names: 'Fraunces', Georgia, serif;
-  --radius: 20px;
+  --radius: 18px;
+  --leaf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 260' fill='none' stroke='%23C9A66B' stroke-width='1.4'%3E%3Cpath d='M30 250 C 70 190, 110 120, 170 20'/%3E%3Cpath d='M52 215 c -26 -6 -40 -24 -42 -44 c 22 2 38 18 42 44z'/%3E%3Cpath d='M58 205 c 22 -16 46 -16 62 -6 c -18 16 -42 18 -62 6z'/%3E%3Cpath d='M80 170 c -24 -10 -34 -30 -32 -50 c 20 6 32 24 32 50z'/%3E%3Cpath d='M88 160 c 22 -18 46 -20 62 -10 c -18 18 -42 22 -62 10z'/%3E%3Cpath d='M108 122 c -20 -12 -28 -32 -24 -50 c 18 8 28 26 24 50z'/%3E%3Cpath d='M116 112 c 20 -16 42 -16 56 -6 c -16 16 -38 18 -56 6z'/%3E%3Cpath d='M138 74 c -16 -12 -20 -30 -16 -44 c 16 8 22 24 16 44z'/%3E%3Cpath d='M146 64 c 16 -12 32 -12 44 -4 c -12 12 -28 14 -44 4z'/%3E%3C/svg%3E");
 }
-.cover { --cover-bg: linear-gradient(180deg, #e6eadf, #f4f2ea); }
-.cover .names, .hero .names { font-style: italic; letter-spacing: -.02em; }
+body { background: var(--page-bg); color: var(--ink); }
+.cover {
+  --cover-bg:
+    var(--leaf) left -40px top -30px / 220px auto no-repeat,
+    var(--leaf) right -50px bottom -40px / 260px auto no-repeat,
+    #1F2C25;
+  background-size: 200px auto, 240px auto, auto;
+  background-position: left -48px top -36px, right -56px bottom -44px, center;
+  background-repeat: no-repeat;
+}
+.cover .names, .hero .names { font-weight: 400; letter-spacing: -.02em; color: #F4EEDF; }
+.cover .eyebrow, .eyebrow { color: var(--accent); }
 .cover-inner.on-photo, .cover-inner.on-photo * { color: #fff; }
-.ornament { width: 120px; height: 40px; margin: 0 auto 14px;
-  background: radial-gradient(ellipse 18px 9px at 35% 50%, #b46a4a 60%, transparent 62%),
-              radial-gradient(ellipse 18px 9px at 65% 50%, var(--accent) 60%, transparent 62%); opacity: .85; }
-.ornament.bottom { margin: 22px auto 0; transform: rotate(180deg); }
-.badge { background: #b46a4a; }
-.pass-top { background: linear-gradient(135deg, #5d7a5f, #3f5a44); }
-.host .photo { border-radius: 30px; }
+.ornament { width: 160px; height: 36px; margin: 0 auto 16px; opacity: .9; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 36' fill='none' stroke='%23C9A66B' stroke-width='1.3'%3E%3Cpath d='M6 18 H154'/%3E%3Cpath d='M30 18 c 6 -10 16 -14 26 -12 c -4 10 -14 14 -26 12z'/%3E%3Cpath d='M44 18 c 6 10 16 14 26 12 c -4 -10 -14 -14 -26 -12z'/%3E%3Cpath d='M104 18 c 6 -10 16 -14 26 -12 c -4 10 -14 14 -26 12z' transform='translate(234 0) scale(-1 1)'/%3E%3Cpath d='M118 18 c 6 10 16 14 26 12 c -4 -10 -14 -14 -26 -12z' transform='translate(262 0) scale(-1 1)'/%3E%3Ccircle cx='80' cy='18' r='3.5' fill='%23C9A66B'/%3E%3C/svg%3E") center / contain no-repeat; }
+.ornament.bottom { margin: 24px auto 0; transform: scaleY(-1); }
+.btn { background: var(--accent); color: var(--accent-ink); font-weight: 700; letter-spacing: .02em; }
+.btn.ghost { color: var(--ink); }
+.card { box-shadow: 0 0 0 1px var(--line), 0 18px 40px -24px rgba(0,0,0,.6); }
+.field input, .field select, .field textarea { background: #1D2A23; color: var(--ink); }
+.field input::placeholder, .field textarea::placeholder { color: rgba(239, 232, 216, .45); }
+.badge { background: var(--accent); color: var(--accent-ink); }
+.pass-top { background: #C9A66B; color: #1A241F; }
+.pass-qr img, .account img.qr { background: #fff; padding: 8px; border-radius: 8px; }
+.qr-full { color: #1A241F; }
+.host .photo { border-radius: 999px 999px 18px 18px; border: 1px solid var(--line); padding: 6px; background-clip: content-box; }
+.msg.err { background: #4a2620; color: #f3c9bf; }

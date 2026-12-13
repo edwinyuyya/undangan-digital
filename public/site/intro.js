@@ -293,7 +293,7 @@ async function run() {
     .to(state, { s: 0.0001, spin: 3.2, duration: 0.45, ease: 'back.in(2)' }, 'pop')
     .to(shadow, { opacity: 0, duration: 0.3 }, 'pop')
     .add(() => site.loadFrame(), 'pop')
-    .to(intro, { backgroundColor: 'rgba(247,243,238,0)', duration: 0.6, ease: 'power2.out' }, 'pop+=0.3')
+    .to(intro, { backgroundColor: 'rgba(58,20,32,0)', duration: 0.6, ease: 'power2.out' }, 'pop+=0.3')
     .to(phone, { opacity: 1, scale: 1, duration: 0.9, ease: 'back.out(1.3)' }, 'pop+=0.35')
     .to(l2, { opacity: 1, duration: 0.6, ease: 'power2.out' }, 'pop+=0.5')
     .addLabel('dock', 'pop+=1.9')
