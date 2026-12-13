@@ -1,20 +1,21 @@
 // Data contoh untuk demo ke calon klien:  npm run seed
 // Membuat 2 acara (pernikahan & ulang tahun) dengan tamu, meja, RSVP, check-in, amplop, dan ucapan.
-const { run, get, all, tx } = require('./db');
+// Data contoh lama dengan kode yang sama akan diganti.
+const { run, get, all, tx, getPool } = require('./db');
 const S = require('./services');
 const { TEMPLATES } = require('./templates');
 
-function upsertEvent(slug, data) {
-  const old = get('SELECT id FROM events WHERE slug = ?', slug);
-  if (old) run('DELETE FROM events WHERE id = ?', old.id);
-  const r = run(`INSERT INTO events (slug, type, title, theme, staff_pin, client_pin, content, settings) VALUES (?,?,?,?,?,?,?,?)`,
+async function upsertEvent(slug, data) {
+  await run('DELETE FROM events WHERE slug = ?', slug);
+  const r = await run(`INSERT INTO events (slug, type, title, theme, staff_pin, client_pin, content, settings) VALUES (?,?,?,?,?,?,?,?) RETURNING id`,
     slug, data.type, data.title, data.theme, data.staff_pin, data.client_pin, JSON.stringify(data.content), JSON.stringify(data.settings || {}));
   return r.lastInsertRowid;
 }
 
-tx(() => {
+async function seed() {
+ await tx(async () => {
   // ---------- Pernikahan ----------
-  const w = upsertEvent('raka-sinta', {
+  const w = await upsertEvent('raka-sinta', {
     type: 'wedding', title: 'Pernikahan Raka & Sinta', theme: 'elegan', staff_pin: '111111', client_pin: '222222',
     content: {
       ...TEMPLATES.wedding(),
@@ -47,8 +48,8 @@ tx(() => {
   });
 
   const tables = {};
-  [['VIP 1', 8, 'VIP'], ['VIP 2', 8, 'VIP'], ['Keluarga 1', 10, 'Keluarga'], ['Meja 1', 10, 'Umum'], ['Meja 2', 10, 'Umum'], ['Meja 3', 10, 'Umum']]
-    .forEach(([n, c, z]) => { tables[n] = run('INSERT INTO seat_tables (event_id, name, capacity, zone) VALUES (?,?,?,?)', w, n, c, z).lastInsertRowid; });
+  for (const [n, c, z] of [['VIP 1', 8, 'VIP'], ['VIP 2', 8, 'VIP'], ['Keluarga 1', 10, 'Keluarga'], ['Meja 1', 10, 'Umum'], ['Meja 2', 10, 'Umum'], ['Meja 3', 10, 'Umum']])
+    tables[n] = (await run('INSERT INTO seat_tables (event_id, name, capacity, zone) VALUES (?,?,?,?) RETURNING id', w, n, c, z)).lastInsertRowid;
 
   const guests = [
     // nama, hp, kategori, pihak, kuota, meja, status rsvp, pax rsvp, checkin?, souvenir?, amplop
@@ -67,30 +68,30 @@ tx(() => {
   ];
   let env = 1;
   for (const [name, phone, category, side, pax, table, status, rpax, ci, sv, amount] of guests) {
-    const g = S.createGuest(w, { name, phone, category, side, pax_quota: pax, session: 'Resepsi', table_id: table ? tables[table] : null });
-    if (status !== 'pending') run("UPDATE guests SET rsvp_status=?, rsvp_pax=?, rsvp_at=datetime('now','localtime','-3 days'), opened_at=datetime('now','localtime','-5 days'), open_count=2, sent_at=datetime('now','localtime','-6 days') WHERE id=?", status, rpax, g.id);
-    else if (Math.random() > .4) run("UPDATE guests SET sent_at=datetime('now','localtime','-6 days') WHERE id=?", g.id);
+    const g = await S.createGuest(w, { name, phone, category, side, pax_quota: pax, session: 'Resepsi', table_id: table ? tables[table] : null });
+    if (status !== 'pending') await run("UPDATE guests SET rsvp_status=?, rsvp_pax=?, rsvp_at=wib_ago('3 days'), opened_at=wib_ago('5 days'), open_count=2, sent_at=wib_ago('6 days') WHERE id=?", status, rpax, g.id);
+    else await run("UPDATE guests SET sent_at=wib_ago('6 days') WHERE id=?", g.id);
     if (ci) {
-      run("UPDATE guests SET checkin_at=datetime('now','localtime','-40 minutes'), checkin_pax=? WHERE id=?", rpax, g.id);
-      S.logActivity(w, g.id, 'checkin', `${rpax} org`);
+      await run("UPDATE guests SET checkin_at=wib_ago('40 minutes'), checkin_pax=? WHERE id=?", rpax, g.id);
+      await S.logActivity(w, g.id, 'checkin', `${rpax} org`);
       if (amount !== undefined) {
         const no = 'AMP-' + String(env++).padStart(4, '0');
-        run("INSERT INTO gifts (event_id, guest_id, method, envelope_no, amount, sender_name) VALUES (?,?, 'amplop', ?,?,?)", w, g.id, no, amount, name);
+        await run("INSERT INTO gifts (event_id, guest_id, method, envelope_no, amount, sender_name) VALUES (?,?, 'amplop', ?,?,?)", w, g.id, no, amount, name);
       }
     }
-    if (sv) run("UPDATE guests SET souvenir_at=datetime('now','localtime','-30 minutes'), souvenir_qty=1 WHERE id=?", g.id);
+    if (sv) await run("UPDATE guests SET souvenir_at=wib_ago('30 minutes'), souvenir_qty=1 WHERE id=?", g.id);
   }
-  const ayu = get('SELECT id FROM guests WHERE event_id=? AND name=?', w, 'Ayu Puspita');
-  run("INSERT INTO gifts (event_id, guest_id, method, amount, account, sender_name, status) VALUES (?,?, 'transfer', 250000, 'Mandiri 1400098765432 a.n. Sinta Maharani', 'Ayu Puspita', 'klaim')", w, ayu.id);
-  const lestari = get('SELECT id FROM guests WHERE event_id=? AND name LIKE ?', w, 'Ibu Dr. Lestari%');
-  run("INSERT INTO gifts (event_id, guest_id, method, amount, account, sender_name, status) VALUES (?,?, 'transfer', 1500000, 'BCA 1234567890 a.n. Raka Aditya Pratama', 'Ibu Dr. Lestari Wijaya', 'diterima')", w, lestari.id);
-  [['Dimas & Partner', 'Selamat Raka & Sinta! Semoga jadi keluarga yang sakinah, mawaddah, warahmah. Sampai ketemu di resepsi!'],
+  const ayu = await get('SELECT id FROM guests WHERE event_id=? AND name=?', w, 'Ayu Puspita');
+  await run("INSERT INTO gifts (event_id, guest_id, method, amount, account, sender_name, status) VALUES (?,?, 'transfer', 250000, 'Mandiri 1400098765432 a.n. Sinta Maharani', 'Ayu Puspita', 'klaim')", w, ayu.id);
+  const lestari = await get('SELECT id FROM guests WHERE event_id=? AND name LIKE ?', w, 'Ibu Dr. Lestari%');
+  await run("INSERT INTO gifts (event_id, guest_id, method, amount, account, sender_name, status) VALUES (?,?, 'transfer', 1500000, 'BCA 1234567890 a.n. Raka Aditya Pratama', 'Ibu Dr. Lestari Wijaya', 'diterima')", w, lestari.id);
+  for (const [n, m] of [['Dimas & Partner', 'Selamat Raka & Sinta! Semoga jadi keluarga yang sakinah, mawaddah, warahmah. Sampai ketemu di resepsi!'],
    ['Ayu Puspita', 'Sinta cantik, selamat yaa! Maaf kalau belum bisa pastikan hadir, doaku menyertai kalian berdua.'],
-   ['Rekan Kantor PT Nusantara', 'Selamat menempuh hidup baru, Mas Raka. Semoga langgeng sampai kakek nenek.']]
-    .forEach(([n, m]) => run('INSERT INTO wishes (event_id, guest_id, name, message) VALUES (?, (SELECT id FROM guests WHERE event_id=? AND name=?), ?, ?)', w, w, n, n, m));
+   ['Rekan Kantor PT Nusantara', 'Selamat menempuh hidup baru, Mas Raka. Semoga langgeng sampai kakek nenek.']])
+    await run('INSERT INTO wishes (event_id, guest_id, name, message) VALUES (?, (SELECT id FROM guests WHERE event_id=? AND name=?), ?, ?)', w, w, n, n, m);
 
   // ---------- Ulang tahun ----------
-  const b = upsertEvent('ultah-kirana-5', {
+  const b = await upsertEvent('ultah-kirana-5', {
     type: 'birthday', title: 'Ulang Tahun Kirana ke-5', theme: 'ceria', staff_pin: '333333', client_pin: '444444',
     content: {
       ...TEMPLATES.birthday(),
@@ -104,12 +105,33 @@ tx(() => {
     },
     settings: { show_table: false, brand: 'Undangan Digital · contoh demo' },
   });
-  ['Bima (TK Bintang)', 'Cleo (TK Bintang)', 'Daffa & Mama', 'Elsa (tetangga)', 'Farel & Papa'].forEach((n, i) =>
-    S.createGuest(b, { name: n, pax_quota: 2, phone: '0812000000' + (20 + i) }));
-});
+  const kids = ['Bima (TK Bintang)', 'Cleo (TK Bintang)', 'Daffa & Mama', 'Elsa (tetangga)', 'Farel & Papa'];
+  for (const [i, n] of kids.entries()) await S.createGuest(b, { name: n, pax_quota: 2, phone: '0812000000' + (20 + i) });
+ });
+}
 
-for (const e of all('SELECT id, slug, title, staff_pin, client_pin FROM events WHERE slug IN (?, ?)', 'raka-sinta', 'ultah-kirana-5')) {
-  const g = get('SELECT code, name FROM guests WHERE event_id = ? ORDER BY id LIMIT 1', e.id);
+// Untuk server demo: isi data contoh hanya bila database masih kosong (aman dipanggil berkali-kali).
+async function seedIfEmpty() {
+  return tx(async () => {
+    await run('SELECT pg_advisory_xact_lock(4242)');
+    if (await get('SELECT 1 FROM events LIMIT 1')) return false;
+    await seed();
+    return true;
+  });
+}
+
+async function printSummary() {
+ for (const e of await all('SELECT id, slug, title, staff_pin, client_pin FROM events WHERE slug IN (?, ?)', 'raka-sinta', 'ultah-kirana-5')) {
+  const g = await get('SELECT code, name FROM guests WHERE event_id = ? ORDER BY id LIMIT 1', e.id);
   console.log(`\n${e.title}\n  undangan contoh : /i/${e.slug}/${g.code}  (${g.name})\n  scanner         : /scan/${e.slug}  PIN petugas ${e.staff_pin}\n  login klien     : kode ${e.slug}  PIN ${e.client_pin}`);
 }
-console.log('\nSelesai. Jalankan: npm start');
+}
+
+module.exports = { seed, seedIfEmpty };
+
+if (require.main === module) {
+  require('./migrate')()
+    .then(seed).then(printSummary)
+    .then(() => { console.log('\nSelesai. Jalankan: npm start'); return getPool().end(); })
+    .catch(e => { console.error(e); process.exit(1); });
+}

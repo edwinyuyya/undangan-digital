@@ -38,7 +38,7 @@ function session(req) {
   return U.verify(req.cookies[AUTH_COOKIE]);
 }
 
-function login(req, res) {
+async function login(req, res) {
   throttle(req);
   const { mode, password, slug, pin } = req.body || {};
   if (mode === 'admin') {
@@ -46,7 +46,7 @@ function login(req, res) {
     setCookie(res, AUTH_COOKIE, U.sign({ role: 'admin' }), req);
     return { role: 'admin' };
   }
-  const ev = S.eventBySlug(String(slug || '').trim().toLowerCase());
+  const ev = await S.eventBySlug(String(slug || '').trim().toLowerCase());
   if (mode === 'client') {
     if (!ev || !safeEqual(pin || '', ev.client_pin)) throw S.httpError(401, 'Kode acara atau PIN klien salah');
     setCookie(res, AUTH_COOKIE, U.sign({ role: 'client', eventId: ev.id }), req);
@@ -72,25 +72,25 @@ function requireAdmin(req, res, next) {
 }
 
 // Admin atau klien pemilik acara :id
-function requireEventAccess(req, res, next) {
+const requireEventAccess = S.mw(async (req, res, next) => {
   const s = session(req);
   if (!s) return res.status(401).json({ error: 'Silakan login' });
-  const ev = S.eventById(req.params.id);
+  const ev = await S.eventById(req.params.id);
   if (!ev) return res.status(404).json({ error: 'Acara tidak ditemukan' });
   if (s.role !== 'admin' && !(s.role === 'client' && s.eventId === ev.id))
     return res.status(403).json({ error: 'Tidak punya akses ke acara ini' });
   req.auth = s; req.event = ev; next();
-}
+});
 
 // Petugas lokasi (atau admin/klien acara tersebut) untuk acara :slug
-function requireStaff(req, res, next) {
-  const ev = S.eventBySlug(req.params.slug);
+const requireStaff = S.mw(async (req, res, next) => {
+  const ev = await S.eventBySlug(req.params.slug);
   if (!ev) return res.status(404).json({ error: 'Acara tidak ditemukan' });
   const s = session(req);
   const st = U.verify(req.cookies[staffCookie(ev.id)]);
   const ok = (st && st.eventId === ev.id) || (s && (s.role === 'admin' || (s.role === 'client' && s.eventId === ev.id)));
   if (!ok) return res.status(401).json({ error: 'Masukkan PIN petugas', need_pin: true });
   req.event = ev; next();
-}
+});
 
 module.exports = { login, logout, session, requireAdmin, requireEventAccess, requireStaff };

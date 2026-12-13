@@ -63,18 +63,17 @@ function toCSV(rows) {
 }
 
 // Token bertanda tangan HMAC untuk cookie sesi (tanpa library tambahan).
-function loadSecret() {
-  if (process.env.SECRET) return process.env.SECRET;
-  // Disimpan di folder yang sama dengan database supaya ikut volume permanen (mis. di Railway).
-  const dbPath = process.env.DB_PATH || path.join(__dirname, '..', 'data', 'undangan.db');
-  const f = path.join(path.dirname(dbPath), '.secret');
-  try { return fs.readFileSync(f, 'utf8').trim(); } catch {}
-  const s = crypto.randomBytes(32).toString('hex');
-  fs.mkdirSync(path.dirname(f), { recursive: true });
-  fs.writeFileSync(f, s, { mode: 0o600 });
-  return s;
+// Kunci diambil dari env SECRET, atau dibuat sekali dan disimpan di tabel app_secrets
+// supaya sama di semua instance server/fungsi.
+let SECRET = process.env.SECRET || null;
+async function initSecret() {
+  if (SECRET) return;
+  const { get, run } = require('./db');
+  const row = await get("SELECT value FROM app_secrets WHERE name = 'cookie'");
+  if (row) { SECRET = row.value; return; }
+  await run("INSERT INTO app_secrets (name, value) VALUES ('cookie', ?) ON CONFLICT (name) DO NOTHING", crypto.randomBytes(32).toString('hex'));
+  SECRET = (await get("SELECT value FROM app_secrets WHERE name = 'cookie'")).value;
 }
-const SECRET = loadSecret();
 function sign(payload, ttlHours = 24 * 7) {
   const body = Buffer.from(JSON.stringify({ ...payload, exp: Date.now() + ttlHours * 3600e3 })).toString('base64url');
   const mac = crypto.createHmac('sha256', SECRET).update(body).digest('base64url');
@@ -127,12 +126,22 @@ function parseEvent(row) {
   return e;
 }
 
+// Lokasi file di folder public/. Saat dibundel (mis. Netlify Function) __dirname berubah,
+// jadi dicoba beberapa kemungkinan.
+function publicPath(...parts) {
+  const dir = typeof __dirname === 'string' ? __dirname : null;
+  const roots = [dir && path.join(dir, '..', 'public'), dir && path.join(dir, '..', '..', 'public'), path.join(process.cwd(), 'public'),
+    process.env.LAMBDA_TASK_ROOT && path.join(process.env.LAMBDA_TASK_ROOT, 'public')].filter(Boolean);
+  for (const r of roots) { const f = path.join(r, ...parts); if (fs.existsSync(f)) return f; }
+  return path.join(roots[0], ...parts);
+}
+
 function themes() {
-  const dir = path.join(__dirname, '..', 'public', 'themes');
+  const dir = publicPath('themes');
   return fs.readdirSync(dir).filter(f => f.endsWith('.css')).map(f => f.replace(/\.css$/, ''));
 }
 
 module.exports = {
   randomCode, randomPin, slugify, normalizePhone, parseCSV, toCSV,
-  sign, verify, parseCookies, DEFAULT_SETTINGS, CATEGORIES, SIDES, parseEvent, themes,
+  publicPath, initSecret, sign, verify, parseCookies, DEFAULT_SETTINGS, CATEGORIES, SIDES, parseEvent, themes,
 };

@@ -1,0 +1,41 @@
+# Deploy ke Netlify: halaman statis dari public/, server (API & undangan) sebagai Netlify Function,
+# database memakai Netlify Database (Postgres) dengan migrasi di netlify/database/migrations.
+[build]
+  publish = "public"
+  command = "npm run build:netlify"
+
+[functions]
+  node_bundler = "esbuild"
+  external_node_modules = ["pg-native"]
+  included_files = ["public/invite/invite.html", "public/themes/*.css", "netlify/database/migrations/*.sql"]
+
+[[redirects]]
+  from = "/"
+  to = "/admin/"
+  status = 302
+
+[[redirects]]
+  from = "/admin"
+  to = "/admin/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin/cetak"
+  to = "/admin/cetak.html"
+  status = 200
+
+[[redirects]]
+  from = "/scan/*"
+  to = "/scan/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/layar/*"
+  to = "/layar/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

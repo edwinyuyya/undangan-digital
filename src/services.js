@@ -2,13 +2,13 @@
 const { all, get, run } = require('./db');
 const U = require('./util');
 
-const eventById = id => U.parseEvent(get('SELECT * FROM events WHERE id = ?', Number(id)));
-const eventBySlug = slug => U.parseEvent(get('SELECT * FROM events WHERE slug = ?', String(slug)));
+const eventById = async id => U.parseEvent(await get('SELECT * FROM events WHERE id = ?', Number(id) || 0));
+const eventBySlug = async slug => U.parseEvent(await get('SELECT * FROM events WHERE slug = ?', String(slug)));
 
-function uniqueGuestCode() {
+async function uniqueGuestCode() {
   for (;;) {
     const c = U.randomCode(6);
-    if (!get('SELECT 1 FROM guests WHERE code = ?', c)) return c;
+    if (!(await get('SELECT 1 FROM guests WHERE code = ?', c))) return c;
   }
 }
 
@@ -32,13 +32,13 @@ function cleanGuest(input, partial = false) {
   return g;
 }
 
-function createGuest(eventId, input) {
+async function createGuest(eventId, input) {
   const g = cleanGuest(input);
   if (!input.pax_quota) g.pax_quota = 2;
-  const code = uniqueGuestCode();
-  const r = run(
+  const code = await uniqueGuestCode();
+  const r = await run(
     `INSERT INTO guests (event_id, code, name, phone, category, side, pax_quota, session, table_id, notes)
-     VALUES (?,?,?,?,?,?,?,?,?,?)`,
+     VALUES (?,?,?,?,?,?,?,?,?,?) RETURNING id`,
     eventId, code, g.name, g.phone, g.category, g.side, g.pax_quota, g.session, g.table_id, g.notes);
   return guestById(r.lastInsertRowid);
 }
@@ -63,48 +63,58 @@ function guestPublic(g, event) {
 }
 
 function logActivity(eventId, guestId, action, detail = '') {
-  run('INSERT INTO activity (event_id, guest_id, action, detail) VALUES (?,?,?,?)',
+  return run('INSERT INTO activity (event_id, guest_id, action, detail) VALUES (?,?,?,?)',
     eventId, guestId || null, action, String(detail));
 }
 
-function stats(eventId) {
-  const s = get(`
+const GROUPABLE = { category: 'category', side: 'side', session: 'session' };
+
+async function stats(eventId) {
+  const s = await get(`
     SELECT COUNT(*) AS guests,
       COALESCE(SUM(pax_quota),0) AS quota,
-      COALESCE(SUM(rsvp_status='hadir'),0) AS rsvp_yes,
-      COALESCE(SUM(rsvp_status='tidak'),0) AS rsvp_no,
-      COALESCE(SUM(rsvp_status='ragu'),0) AS rsvp_maybe,
-      COALESCE(SUM(rsvp_status='pending'),0) AS rsvp_pending,
-      COALESCE(SUM(CASE WHEN rsvp_status='hadir' THEN rsvp_pax ELSE 0 END),0) AS pax_expected,
-      COALESCE(SUM(sent_at IS NOT NULL),0) AS sent,
-      COALESCE(SUM(opened_at IS NOT NULL),0) AS opened,
-      COALESCE(SUM(checkin_at IS NOT NULL),0) AS checked_in,
+      COUNT(*) FILTER (WHERE rsvp_status='hadir') AS rsvp_yes,
+      COUNT(*) FILTER (WHERE rsvp_status='tidak') AS rsvp_no,
+      COUNT(*) FILTER (WHERE rsvp_status='ragu') AS rsvp_maybe,
+      COUNT(*) FILTER (WHERE rsvp_status='pending') AS rsvp_pending,
+      COALESCE(SUM(rsvp_pax) FILTER (WHERE rsvp_status='hadir'),0) AS pax_expected,
+      COUNT(sent_at) AS sent,
+      COUNT(opened_at) AS opened,
+      COUNT(checkin_at) AS checked_in,
       COALESCE(SUM(checkin_pax),0) AS pax_arrived,
-      COALESCE(SUM(souvenir_at IS NOT NULL),0) AS souvenir_given,
+      COUNT(souvenir_at) AS souvenir_given,
       COALESCE(SUM(souvenir_qty),0) AS souvenir_qty
     FROM guests WHERE event_id = ?`, eventId);
   const group = col => all(`
-    SELECT ${col} AS key, COUNT(*) AS guests, SUM(pax_quota) AS quota,
-      SUM(rsvp_status='hadir') AS rsvp_yes,
-      SUM(CASE WHEN rsvp_status='hadir' THEN rsvp_pax ELSE 0 END) AS pax_expected,
-      SUM(checkin_at IS NOT NULL) AS checked_in, SUM(checkin_pax) AS pax_arrived
-    FROM guests WHERE event_id = ? GROUP BY ${col} ORDER BY guests DESC`, eventId);
-  const gifts = all(`
-    SELECT gf.method, COALESCE(g.side,'tanpa tamu') AS side, gf.status,
-      COUNT(*) AS count, COALESCE(SUM(gf.amount),0) AS amount,
-      SUM(gf.method='amplop' AND gf.amount IS NULL) AS uncounted
-    FROM gifts gf LEFT JOIN guests g ON g.id = gf.guest_id
-    WHERE gf.event_id = ? GROUP BY gf.method, side, gf.status`, eventId);
-  const tables = all(`
+    SELECT ${GROUPABLE[col]} AS key, COUNT(*) AS guests, SUM(pax_quota) AS quota,
+      COUNT(*) FILTER (WHERE rsvp_status='hadir') AS rsvp_yes,
+      COALESCE(SUM(rsvp_pax) FILTER (WHERE rsvp_status='hadir'),0) AS pax_expected,
+      COUNT(checkin_at) AS checked_in, COALESCE(SUM(checkin_pax),0) AS pax_arrived
+    FROM guests WHERE event_id = ? GROUP BY 1 ORDER BY guests DESC`, eventId);
+  const [by_category, by_side, by_session, gifts, tables, w] = await Promise.all([
+    group('category'), group('side'), group('session'),
+    all(`
+      SELECT gf.method, COALESCE(g.side,'tanpa tamu') AS side, gf.status,
+        COUNT(*) AS count, COALESCE(SUM(gf.amount),0) AS amount,
+        COUNT(*) FILTER (WHERE gf.method='amplop' AND gf.amount IS NULL) AS uncounted
+      FROM gifts gf LEFT JOIN guests g ON g.id = gf.guest_id
+      WHERE gf.event_id = ? GROUP BY 1, 2, 3`, eventId),
+    tablesWithLoad(eventId),
+    get('SELECT COUNT(*) AS n FROM wishes WHERE event_id = ?', eventId),
+  ]);
+  return { ...s, by_category, by_side, by_session, gifts, tables, wishes: w.n };
+}
+
+function tablesWithLoad(eventId) {
+  return all(`
     SELECT t.id, t.name, t.capacity, t.zone,
       COUNT(g.id) AS guests,
       COALESCE(SUM(CASE WHEN g.rsvp_status='hadir' THEN g.rsvp_pax
                         WHEN g.rsvp_status='tidak' THEN 0 ELSE g.pax_quota END),0) AS seats_needed,
       COALESCE(SUM(g.checkin_pax),0) AS arrived
     FROM seat_tables t LEFT JOIN guests g ON g.table_id = t.id
-    WHERE t.event_id = ? GROUP BY t.id ORDER BY t.name`, eventId);
-  const wishes = get('SELECT COUNT(*) AS n FROM wishes WHERE event_id = ?', eventId).n;
-  return { ...s, by_category: group('category'), by_side: group('side'), by_session: group('session'), gifts, tables, wishes };
+    WHERE t.event_id = ? GROUP BY t.id
+    ORDER BY substring(t.name from '^\\D*'), NULLIF(substring(t.name from '\\d+'), '')::int NULLS FIRST, t.name`, eventId);
 }
 
 // Isi QR bisa berupa URL pass (https://.../p/ABC123), kode tamu saja, atau stiker amplop (AMP-0007).
@@ -124,7 +134,14 @@ function httpError(status, message) {
   const e = new Error(message); e.status = status; return e;
 }
 
+// Bungkus handler async: hasil dikirim sebagai JSON, error diteruskan ke penangan error.
+const wrap = fn => (req, res, next) => {
+  Promise.resolve().then(() => fn(req, res)).then(out => { if (out !== undefined && !res.headersSent) res.json(out); }).catch(next);
+};
+// Middleware async
+const mw = fn => (req, res, next) => { Promise.resolve().then(() => fn(req, res, next)).catch(next); };
+
 module.exports = {
   eventById, eventBySlug, createGuest, cleanGuest, guestById, guestByCode, guestPublic,
-  logActivity, stats, parseScan, httpError, GUEST_SELECT, uniqueGuestCode,
+  logActivity, stats, tablesWithLoad, parseScan, httpError, wrap, mw, GUEST_SELECT, uniqueGuestCode,
 };

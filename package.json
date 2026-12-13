@@ -5,16 +5,24 @@
   "description": "Prototipe platform undangan digital: undangan personal, RSVP, kursi, QR check-in, amplop, souvenir.",
   "main": "server.js",
   "scripts": {
-    "start": "node --disable-warning=ExperimentalWarning server.js",
-    "seed": "node --disable-warning=ExperimentalWarning src/seed.js",
-    "dev": "node --disable-warning=ExperimentalWarning --watch server.js"
+    "start": "node server.js",
+    "seed": "node src/seed.js",
+    "migrate": "node src/migrate.js",
+    "dev": "node --watch server.js",
+    "build:fn": "esbuild server.js --bundle --platform=node --format=cjs --target=node20 --external:pg-native --outfile=netlify/build/server.cjs --log-level=warning",
+    "build:netlify": "mkdir -p public/vendor && cp node_modules/jsqr/dist/jsQR.js public/vendor/jsQR.js && npm run build:fn"
   },
   "engines": {
-    "node": "22.x"
+    "node": ">=20"
   },
   "dependencies": {
+    "@netlify/database": "^2.0.4",
     "express": "^4.22.3",
     "jsqr": "^1.4.0",
+    "pg": "^8.23.1",
     "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.2"
   }
 }

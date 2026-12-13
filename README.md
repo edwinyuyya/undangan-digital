@@ -7,14 +7,18 @@ Platform undangan digital berbasis web untuk pernikahan, ulang tahun, dan acara 
 - **Scanner petugas** di HP penerima tamu: check-in, amplop, dan souvenir dengan satu QR.
 - **Layar sambutan** di TV pintu masuk.
 
-Tidak ada build step dan hanya 3 dependensi (`express`, `qrcode`, `jsqr`). Database SQLite satu file.
+Tanpa framework front-end. Server Express, database Postgres. Versi demo online: https://undangan-digital-idj7.netlify.app
 
 ## Menjalankan
 
-Butuh Node.js 22.5 atau lebih baru.
+Butuh Node.js 20 atau lebih baru dan database Postgres (lokal, Supabase, Neon, Railway, dll.).
 
 ```bash
 npm install
+```
+
+```bash
+export DATABASE_URL=postgres://user:password@localhost/undangan
 ```
 
 ```bash
@@ -25,6 +29,8 @@ npm run seed
 ADMIN_PASSWORD=ganti-password npm start
 ```
 
+`npm start` menjalankan migrasi database otomatis (bisa juga manual dengan `npm run migrate`). `npm run seed` mengisi data contoh.
+
 Buka http://localhost:3000/admin. Data contoh (`npm run seed`):
 
 | | Pernikahan Raka & Sinta | Ulang tahun Kirana |
@@ -33,9 +39,23 @@ Buka http://localhost:3000/admin. Data contoh (`npm run seed`):
 | PIN petugas scanner | `111111` | `333333` |
 | PIN klien | `222222` | `444444` |
 
-Variabel lingkungan: `PORT` (3000), `ADMIN_PASSWORD` (default `admin123`, **wajib diganti**), `BASE_URL` (mis. `https://undangan.domainanda.com`, dipakai di link & QR), `DB_PATH`, `SECRET`.
+Variabel lingkungan: `PORT` (3000), `ADMIN_PASSWORD` (default `admin123`, **wajib diganti**), `BASE_URL` (mis. `https://undangan.domainanda.com`, dipakai di link & QR), `DATABASE_URL`, `SECRET` (jika kosong dibuat otomatis dan disimpan di database), `SEED_DEMO=1` (isi data contoh saat database masih kosong).
 
 > Kamera di scanner hanya jalan lewat **HTTPS** (atau localhost). Saat online, pasang di belakang HTTPS.
+
+### Deploy ke Netlify
+
+Konfigurasi ada di `netlify.toml`:
+
+- Halaman statis (dashboard, scanner, layar) disajikan dari `public/`.
+- Server Express berjalan sebagai Netlify Function (`netlify/functions/app.mjs`) untuk `/api/*`, `/i/*`, `/p/*`, `/qr/*`.
+- Saat build, `npm run build:netlify` membundel server dan semua dependensinya jadi satu file (`netlify/build/server.cjs`).
+- Database memakai Netlify Database (Postgres). Migrasi di `netlify/database/migrations/` dijalankan Netlify otomatis setiap deploy. Untuk mengubah skema, **tambahkan file migrasi baru**; jangan ubah file yang sudah pernah dijalankan.
+- Set `ADMIN_PASSWORD` di Environment variables proyek Netlify.
+
+### Pindah ke hosting lain
+
+Kode server sama. Di VPS/Railway/Render: set `DATABASE_URL`, `ADMIN_PASSWORD`, `BASE_URL`, lalu `npm start`. Migrasi berjalan otomatis saat start. Data lama bisa dipindah dengan `pg_dump` dan `psql`.
 
 ## Peran & akses
 
@@ -69,7 +89,10 @@ Desain baru = satu file CSS di `public/themes/<nama>.css` (lihat `elegan.css`, `
 
 ```
 server.js                 rute halaman & penanganan error
-src/db.js                 skema SQLite (events, seat_tables, guests, gifts, wishes, activity)
+src/db.js                 koneksi Postgres & helper query/transaksi
+src/migrate.js            menjalankan migrasi SQL (untuk hosting selain Netlify)
+netlify/database/migrations/  skema database (events, seat_tables, guests, gifts, wishes, activity)
+netlify/functions/app.mjs adaptor Netlify Function
 src/services.js           logika bersama: statistik, kode tamu, parsing hasil scan
 src/auth.js               login admin/klien/petugas, cookie bertanda tangan HMAC, pembatas percobaan
 src/templates.js          isi awal per jenis acara
@@ -92,8 +115,8 @@ docs/RISET-FITUR.md       riset fitur dari Singapura, Malaysia, Korea, dll.
 ## Sebelum dipakai untuk klien sungguhan
 
 - Ganti `ADMIN_PASSWORD`, pasang HTTPS, set `BASE_URL`.
-- Hosting: VPS kecil (1 GB RAM cukup) atau layanan Node seperti Railway/Render/Fly dengan **disk persisten** untuk file `data/undangan.db`. Netlify/Vercel tidak cocok untuk versi ini karena butuh server yang menyimpan file database. Jika ingin serverless, pindahkan `src/db.js` ke Postgres (mis. Supabase); semua query sudah terkumpul di `src/`.
-- Backup `data/undangan.db` berkala (cukup salin file).
+- Hosting: Netlify (gratis untuk mulai) atau VPS/Railway/Render dengan Postgres.
+- Backup database berkala (`pg_dump`).
 - Foto masih berupa URL. Unggah langsung dari dashboard ada di daftar pengembangan.
 - Kebijakan privasi: data tamu (nama, nomor HP) adalah data pribadi; simpan seperlunya dan hapus setelah acara selesai sesuai kesepakatan dengan klien (UU PDP).
 
