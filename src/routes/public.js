@@ -103,6 +103,18 @@ r.get('/p/:code', S.mw(async (req, res) => {
 }));
 
 // QR dalam format SVG. Hanya untuk kode tamu yang ada atau stiker amplop.
+// QR menuju scanner petugas (untuk panduan penerima tamu)
+r.get('/qr/scan/:slug.svg', async (req, res, next) => {
+  try {
+    const e = await S.eventBySlug(req.params.slug);
+    if (!e) return res.status(404).end();
+    const svg = await QRCode.toString(`${req.app.locals.baseUrl(req)}/scan/${e.slug}`, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' });
+    res.setHeader('Content-Type', 'image/svg+xml');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.send(svg);
+  } catch (e) { next(e); }
+});
+
 r.get('/qr/:text.svg', async (req, res, next) => {
   try {
     const t = String(req.params.text).toUpperCase();

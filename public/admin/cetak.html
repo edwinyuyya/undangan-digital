@@ -23,6 +23,30 @@
   .meja h3 { margin: 0 0 4px; font-size: 16px; }
   .meja ol { margin: 6px 0 0; padding-left: 18px; }
   .meja li { padding: 1px 0; }
+  /* Panduan penerima tamu: satu halaman A4 */
+  .guide { color: #1d1a19; font: 10pt/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; display: block; }
+  .guide h1 { font: 700 19pt/1.15 Georgia, serif; margin: 0; }
+  .guide .sub { color: #5b5552; margin: 2mm 0 0; }
+  .g-head { display: grid; grid-template-columns: 1fr 34mm; gap: 6mm; align-items: start; padding-bottom: 4mm; border-bottom: 1.5pt solid #1d1a19; }
+  .g-access { display: grid; grid-template-columns: auto 1fr; gap: 1mm 4mm; margin-top: 3mm; }
+  .g-access dt { color: #5b5552; }
+  .g-access dd { margin: 0; font-weight: 600; word-break: break-all; }
+  .g-access .pin { font: 700 15pt ui-monospace, monospace; letter-spacing: .2em; }
+  .g-qr { text-align: center; font-size: 8pt; color: #5b5552; }
+  .g-qr img { width: 34mm; height: 34mm; display: block; }
+  .g-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 7mm; margin-top: 3.5mm; }
+  .g-box { break-inside: avoid; }
+  .g-box h2 { font: 700 11pt/1.3 system-ui, sans-serif; margin: 0 0 1.5mm; display: flex; gap: 2.5mm; align-items: baseline; }
+  .g-box h2 span { display: inline-grid; place-items: center; width: 5.5mm; height: 5.5mm; border-radius: 50%; background: #1d1a19; color: #fff; font-size: 8.5pt; flex: none; }
+  .g-box ol, .g-box ul { margin: 0; padding-left: 5mm; }
+  .g-box li { margin: .6mm 0; }
+  .g-box b.st { font: 700 8.5pt ui-monospace, monospace; background: #eee; padding: 0 1.2mm; border-radius: 1mm; white-space: nowrap; }
+  .g-full { grid-column: 1 / -1; }
+  .g-trouble { width: 100%; border-collapse: collapse; font-size: 9pt; }
+  .g-trouble td { border-top: .5pt solid #ccc; padding: 1mm 2mm 1mm 0; vertical-align: top; }
+  .g-trouble td:first-child { font-weight: 600; width: 38%; }
+  .g-foot { margin-top: 4mm; padding-top: 3mm; border-top: .5pt solid #ccc; display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; font-size: 9pt; color: #5b5552; }
+  .g-foot .line { display: inline-block; min-width: 45mm; border-bottom: .5pt solid #888; }
   @media print { body { background: #fff; } .bar { display: none; } .sheet { margin: 0; width: auto; padding: 0; } @page { size: A4; margin: 10mm; } }
 </style>
 </head>
@@ -55,6 +79,62 @@
       const by = t => guests.filter(g => g.table_id === t.id && g.rsvp_status !== 'tidak');
       out.innerHTML = `<div class="sheet meja">${tables.map(t => `<div class="card"><h3>${esc(t.name)}</h3><small>${esc(t.zone)} · ${t.seats_needed}/${t.capacity} kursi</small>
         <ol>${by(t).map(g => `<li>${esc(g.name)} (${g.rsvp_status === 'hadir' ? g.rsvp_pax : g.pax_quota})</li>`).join('')}</ol></div>`).join('')}</div>`;
+    } else if (jenis === 'panduan') {
+      bar.innerHTML = `<b>Panduan penerima tamu — ${esc(ev.title)}</b><button onclick="print()">Cetak / simpan PDF</button>
+        <span style="color:#666">Satu halaman A4. Cetak satu lembar per meja (penerima tamu, amplop, souvenir).</span>`;
+      const scanUrl = `${location.origin}/scan/${ev.slug}`;
+      const tgl = d => { try { return new Date(d + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); } catch { return d; } };
+      const sesi = (ev.content.sessions || []).map(x => `${esc(x.name)}: ${esc(tgl(x.date))}, ${esc(x.start)}${x.venue ? ' · ' + esc(x.venue) : ''}`).join('<br>');
+      const souvCheck = ev.settings && ev.settings.souvenir_requires_checkin;
+      document.title = 'Panduan penerima tamu — ' + ev.title;
+      out.innerHTML = `<div class="sheet guide">
+        <div class="g-head"><div>
+          <h1>Panduan Penerima Tamu</h1>
+          <p class="sub"><b>${esc(ev.content.display_names || ev.title)}</b><br>${sesi}</p>
+          <dl class="g-access"><dt>Buka di HP</dt><dd>${esc(scanUrl)}</dd><dt>PIN petugas</dt><dd class="pin">${esc(ev.staff_pin)}</dd></dl>
+        </div><div class="g-qr"><img src="/qr/scan/${encodeURIComponent(ev.slug)}.svg" alt=""><div>Scan dengan kamera HP untuk membuka scanner</div></div></div>
+
+        <div class="g-cols">
+          <div class="g-box"><h2><span>1</span>Sebelum tamu datang</h2><ol>
+            <li>Buka link di atas (atau scan QR) di Chrome / Safari, masukkan PIN.</li>
+            <li>Izinkan akses kamera saat diminta. Coba scan satu QR untuk tes.</li>
+            <li>Baterai minimal 70%, bawa power bank. Pastikan internet atau hotspot jalan.</li>
+            <li>Siapkan stiker amplop bernomor dan pulpen.</li>
+            <li>Pilih tab sesuai tugas Anda: <b>Penerima Tamu</b>, <b>Amplop</b>, atau <b>Souvenir</b>.</li></ol></div>
+
+          <div class="g-box"><h2><span>2</span>Tab Penerima Tamu</h2><ol>
+            <li>Minta tamu menunjukkan QR di undangannya, arahkan kamera.</li>
+            <li><b class="st">CHECK-IN BERHASIL</b>: sebutkan nama, meja, dan jumlah orang. Persilakan masuk.</li>
+            <li><b class="st">SUDAH CHECK-IN</b>: QR sudah dipakai jam tertera. Tanyakan dengan sopan, lapor koordinator bila ragu.</li>
+            <li>Tamu bawa amplop? Tempel stiker, lalu langsung scan stikernya. Amplop otomatis tercatat atas nama tamu itu.</li></ol></div>
+
+          <div class="g-box"><h2><span>3</span>Tab Amplop</h2><ol>
+            <li>Tempel stiker bernomor di amplop, lalu scan stikernya.</li>
+            <li>Scan QR tamu atau cari namanya agar amplop tertaut ke tamu.</li>
+            <li>Amplop dimasukkan ke kotak <b>tanpa dibuka</b>.</li>
+            <li>Nominal diisi nanti oleh keluarga saat amplop dihitung, cukup scan stikernya lagi.</li></ol></div>
+
+          <div class="g-box"><h2><span>4</span>Tab Souvenir</h2><ol>
+            <li>Scan QR tamu.</li>
+            <li><b class="st">BOLEH AMBIL SOUVENIR</b>: berikan satu souvenir.</li>
+            <li><b class="st">SOUVENIR SUDAH DIAMBIL</b>: jangan diberi lagi.</li>
+            ${souvCheck ? '<li><b class="st">BELUM CHECK-IN</b>: arahkan tamu ke meja penerima tamu dulu.</li>' : ''}</ol></div>
+
+          <div class="g-box g-full"><h2><span>5</span>Kalau ada masalah</h2><table class="g-trouble">
+            <tr><td>Tamu lupa / tidak bawa QR</td><td>Ketik namanya di kolom “Ketik kode / nama tamu / no. amplop”, pilih nama yang tepat.</td></tr>
+            <tr><td>Kamera tidak mau membaca</td><td>Ketik 6 karakter kode di bawah QR tamu. Bersihkan lensa, tambah cahaya, naikkan kecerahan layar tamu.</td></tr>
+            <tr><td>Tamu tidak ada di daftar</td><td>Tekan “+ Tamu tanpa undangan (walk-in)”, isi nama dan jumlah orang. Info ke koordinator soal meja.</td></tr>
+            <tr><td><b class="st">BUKAN QR TAMU</b> / <b class="st">TIDAK VALID</b></td><td>Yang discan stiker amplop atau QR acara lain. Minta QR undangan yang benar.</td></tr>
+            <tr><td><b class="st">STIKER SUDAH DIPAKAI</b></td><td>Stiker itu sudah tertempel di amplop lain. Pakai stiker berikutnya.</td></tr>
+            <tr><td>Stiker habis</td><td>Tulis nomor lanjutan dengan pulpen (mis. AMP-0151), lalu ketik nomor itu di kolom pencarian.</td></tr>
+            <tr><td>Internet mati</td><td>Pindah ke hotspot HP lain. Sambil menunggu, catat nama tamu dan nomor amplop di kertas, masukkan setelah tersambung.</td></tr>
+            <tr><td>Keluar dari halaman / HP mati</td><td>Buka link lagi di HP mana pun, masukkan PIN. Data tidak hilang, semua tersimpan di server.</td></tr>
+          </table></div>
+        </div>
+
+        <div class="g-foot"><div>Koordinator: <span class="line"></span><br>No. HP: <span class="line"></span></div>
+          <div>Jangan sebarkan link dan PIN ini ke luar tim. Data tamu bersifat pribadi, jangan difoto atau dibagikan.</div></div>
+      </div>`;
     } else {
       const guests = await get('/guests' + (q.get('category') ? '?category=' + encodeURIComponent(q.get('category')) : ''));
       bar.innerHTML = `<b>Kartu QR tamu — ${esc(ev.title)}</b> <select id="cat"><option value="">Semua kategori</option>${Object.entries(CAT).map(([k, v]) => `<option value="${k}" ${q.get('category') === k ? 'selected' : ''}>${v}</option>`).join('')}</select>

@@ -171,7 +171,8 @@ async function tabSummary(el) {
         ${ME.role === 'admin' ? `<div class="field"><span>Login klien</span><div class="muted">Kode acara <b class="mono">${esc(EV.slug)}</b> · PIN klien <b class="mono">${esc(EV.client_pin)}</b> di ${esc(base)}/admin</div></div>` : ''}
         <div class="row"><a class="btn" href="/admin/cetak?id=${EV.id}&jenis=qr" target="_blank">Cetak kartu QR tamu</a>
           <a class="btn" href="/admin/cetak?id=${EV.id}&jenis=amplop" target="_blank">Cetak stiker amplop</a>
-          <a class="btn" href="/admin/cetak?id=${EV.id}&jenis=meja" target="_blank">Cetak daftar meja</a></div>
+          <a class="btn" href="/admin/cetak?id=${EV.id}&jenis=meja" target="_blank">Cetak daftar meja</a>
+          <a class="btn" href="/admin/cetak?id=${EV.id}&jenis=panduan" target="_blank">Cetak panduan penerima tamu</a></div>
       </div>
       <div class="panel"><h2>Hadiah per pihak</h2>
         ${Object.keys(giftBy).length ? `<table class="t"><tr><th>Pihak</th><th class="num">Amplop</th><th class="num">Transfer</th><th class="num">Perlu cek</th></tr>

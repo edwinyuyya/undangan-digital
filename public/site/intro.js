@@ -84,17 +84,17 @@ function frontTexture() {
   sprig(ctx, w / 2 - 8, 250, 1.1, true);
 
   ctx.fillStyle = '#8A7A66';
-  ctx.font = '600 26px Manrope, sans-serif';
+  ctx.font = '600 26px "Work Sans", sans-serif';
   spaced(ctx, 'THE WEDDING OF', w / 2, 380, 9);
 
   ctx.fillStyle = '#2E2722';
-  ctx.font = '600 156px "Cormorant Garamond", Georgia, serif';
+  ctx.font = '400 132px Gloock, Georgia, serif';
   ctx.fillText('Raka', w / 2, 560);
   ctx.fillStyle = '#A6875A';
-  ctx.font = '500 96px "Cormorant Garamond", Georgia, serif';
+  ctx.font = '400 80px Gloock, Georgia, serif';
   ctx.fillText('&', w / 2, 660);
   ctx.fillStyle = '#2E2722';
-  ctx.font = '600 156px "Cormorant Garamond", Georgia, serif';
+  ctx.font = '400 132px Gloock, Georgia, serif';
   ctx.fillText('Sinta', w / 2, 800);
 
   ctx.strokeStyle = '#A6875A'; ctx.lineWidth = 1.5;
@@ -102,13 +102,13 @@ function frontTexture() {
   ctx.beginPath(); ctx.arc(w / 2, 870, 5, 0, Math.PI * 2); ctx.fillStyle = '#A6875A'; ctx.fill();
 
   ctx.fillStyle = '#4E463F';
-  ctx.font = '500 34px Manrope, sans-serif';
+  ctx.font = '500 34px "Work Sans", sans-serif';
   spaced(ctx, 'MINGGU · 14 · 02 · 2027', w / 2, 950, 4);
-  ctx.font = '400 28px Manrope, sans-serif';
+  ctx.font = '400 28px "Work Sans", sans-serif';
   ctx.fillStyle = '#6E655C';
   ctx.fillText('Gedung Serbaguna Melati, Malang', w / 2, 1000);
 
-  ctx.font = '400 26px Manrope, sans-serif';
+  ctx.font = '400 26px "Work Sans", sans-serif';
   ctx.fillText('Kepada Yth. Bapak/Ibu/Saudara/i', w / 2, 1160);
   ctx.setLineDash([3, 9]); ctx.strokeStyle = '#8A7A66'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(w / 2 - 230, 1240); ctx.lineTo(w / 2 + 230, 1240); ctx.stroke();
@@ -126,7 +126,7 @@ function backTexture() {
   paperBase(ctx, w, h, '#F1EADF');
   ctx.strokeStyle = 'rgba(166,135,90,0.6)'; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.arc(w / 2, h / 2, 28, 0, Math.PI * 2); ctx.stroke();
-  ctx.fillStyle = 'rgba(166,135,90,0.7)'; ctx.font = '600 28px "Cormorant Garamond", serif'; ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(166,135,90,0.7)'; ctx.font = '400 26px Gloock, serif'; ctx.textAlign = 'center';
   ctx.fillText('R & S', w / 2, h / 2 + 9);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -206,7 +206,7 @@ async function run() {
 
   // tunggu huruf agar teks di kartu tidak memakai huruf cadangan
   await Promise.race([
-    Promise.all([document.fonts.load('600 156px "Cormorant Garamond"'), document.fonts.load('600 26px Manrope')]),
+    Promise.all([document.fonts.load('400 132px Gloock'), document.fonts.load('600 26px "Work Sans"')]),
     new Promise(r => setTimeout(r, 1500)),
   ]).catch(() => {});
 
