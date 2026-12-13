@@ -1,0 +1,21 @@
+/* Tema: Botani — hijau sage & terakota, nuansa taman. Cocok untuk pernikahan outdoor / acara umum. */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=DM+Sans:wght@400;500;700&display=swap');
+:root {
+  --bg: #f4f2ea; --bg-alt: #e6eadf; --surface: #fbfaf5; --page-bg: #cdd6c4;
+  --ink: #26302a; --muted: #66705f; --accent: #5d7a5f; --accent-ink: #fbfaf5;
+  --line: rgba(38, 48, 42, .14);
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-names: 'Fraunces', Georgia, serif;
+  --radius: 20px;
+}
+.cover { --cover-bg: linear-gradient(180deg, #e6eadf, #f4f2ea); }
+.cover .names, .hero .names { font-style: italic; letter-spacing: -.02em; }
+.cover-inner.on-photo, .cover-inner.on-photo * { color: #fff; }
+.ornament { width: 120px; height: 40px; margin: 0 auto 14px;
+  background: radial-gradient(ellipse 18px 9px at 35% 50%, #b46a4a 60%, transparent 62%),
+              radial-gradient(ellipse 18px 9px at 65% 50%, var(--accent) 60%, transparent 62%); opacity: .85; }
+.ornament.bottom { margin: 22px auto 0; transform: rotate(180deg); }
+.badge { background: #b46a4a; }
+.pass-top { background: linear-gradient(135deg, #5d7a5f, #3f5a44); }
+.host .photo { border-radius: 30px; }

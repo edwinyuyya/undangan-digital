@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layar Sambutan</title>
+<meta name="robots" content="noindex">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Jost:wght@400;500&display=swap');
+  :root { --bg: #14110e; --ink: #f6efe2; --muted: #b8a98f; --accent: #d4af6a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; overflow: hidden; background: radial-gradient(ellipse at center, #2a221a, var(--bg) 70%); color: var(--ink);
+    font-family: 'Jost', system-ui, sans-serif; display: grid; grid-template-rows: auto 1fr auto; }
+  header { text-align: center; padding: 4vh 2vw 0; letter-spacing: .35em; text-transform: uppercase; color: var(--muted); font-size: 1.6vh; }
+  header b { display: block; font: 600 5vh 'Cormorant Garamond', serif; letter-spacing: .02em; text-transform: none; color: var(--accent); margin-top: 1vh; }
+  main { display: grid; place-items: center; text-align: center; padding: 0 4vw; }
+  .welcome small { font-size: 2.4vh; color: var(--muted); letter-spacing: .3em; text-transform: uppercase; }
+  .welcome h1 { font: 400 11vh/1.05 'Cormorant Garamond', serif; margin: 2vh 0; }
+  .welcome .seat { display: inline-block; font-size: 3.2vh; border: 1px solid var(--accent); color: var(--accent); padding: 1vh 3vh; border-radius: 99px; }
+  .welcome .badge { font-size: 2vh; color: #14110e; background: var(--accent); padding: .5vh 1.6vh; border-radius: 99px; margin-left: 1vh; vertical-align: middle; }
+  .welcome.enter { animation: enter 1s ease; }
+  @keyframes enter { from { opacity: 0; transform: translateY(3vh) scale(.98); } }
+  footer { display: flex; justify-content: space-between; align-items: flex-end; padding: 0 4vw 3vh; color: var(--muted); font-size: 1.8vh; }
+  footer ul { list-style: none; margin: 0; padding: 0; text-align: left; }
+  footer li { opacity: .75; } footer li b { color: var(--ink); font-weight: 500; }
+  .count b { font: 600 4.5vh 'Cormorant Garamond', serif; color: var(--ink); display: block; text-align: right; }
+  .pin { position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); }
+  .pin input { font-size: 4vh; padding: 1vh 2vh; text-align: center; letter-spacing: .4em; width: 14em; border-radius: 1vh; border: 1px solid #555; background: #222; color: #fff; }
+  .fs { position: fixed; top: 1.5vh; right: 1.5vh; background: transparent; color: var(--muted); border: 1px solid #444; border-radius: 6px; padding: 4px 10px; cursor: pointer; opacity: .4; }
+</style>
+</head>
+<body>
+<header><span>Selamat datang di acara</span><b id="names">…</b></header>
+<main><div class="welcome" id="w"><small>Terima kasih telah hadir</small><h1 id="idle">&nbsp;</h1></div></main>
+<footer><ul id="recent"></ul><div class="count"><b id="cnt">0</b>tamu telah hadir</div></footer>
+<button class="fs" onclick="document.documentElement.requestFullscreen && document.documentElement.requestFullscreen()">Layar penuh</button>
+<script>
+(async () => {
+  const slug = location.pathname.split('/').filter(Boolean)[1];
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const CAT = { vip: 'VIP', vvip: 'VVIP', keluarga: 'Keluarga' };
+  let since = 0, queue = [], showing = false;
+  async function get(p) { const r = await fetch(`/api/staff/${slug}${p}`); if (r.status === 401) throw 'pin'; return r.json(); }
+  function askPin() {
+    const d = document.createElement('form'); d.className = 'pin';
+    d.innerHTML = '<div style="text-align:center"><p>PIN petugas</p><input name="pin" type="password" inputmode="numeric" autofocus></div>';
+    d.onsubmit = async e => { e.preventDefault();
+      const r = await fetch(`/api/staff/${slug}/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: d.pin.value }) });
+      if (r.ok) { d.remove(); boot(); } else d.pin.value = ''; };
+    document.body.appendChild(d);
+  }
+  function show(a) {
+    showing = true;
+    const w = document.getElementById('w');
+    w.classList.remove('enter'); void w.offsetWidth; w.classList.add('enter');
+    w.innerHTML = `<small>Selamat datang</small><h1>${esc(a.name)}</h1>
+      ${a.table_name ? `<span class="seat">Silakan menuju ${esc(a.table_name)}</span>` : ''}${CAT[a.category] ? `<span class="badge">${CAT[a.category]}</span>` : ''}`;
+    setTimeout(() => { showing = false; next(); }, 6000);
+  }
+  function next() { if (!showing && queue.length) show(queue.shift()); }
+  async function poll() {
+    try {
+      const f = await get('/feed?since=' + since);
+      document.getElementById('cnt').textContent = f.stats.checked_in;
+      if (f.recent.length) {
+        if (since) queue.push(...f.recent.slice().reverse());
+        since = f.recent[0].id;
+        document.getElementById('recent').innerHTML = f.recent.slice(0, 4).map(a => `<li><b>${esc(a.name)}</b> · ${esc(a.created_at.slice(11, 16))}</li>`).join('');
+        next();
+      }
+    } catch (e) { if (e === 'pin') return askPin(); }
+    setTimeout(poll, 2500);
+  }
+  async function boot() {
+    try { const i = await get('/info'); document.getElementById('names').textContent = i.names; poll(); }
+    catch (e) { if (e === 'pin') askPin(); }
+  }
+  boot();
+})();
+</script>
+</body>
+</html>

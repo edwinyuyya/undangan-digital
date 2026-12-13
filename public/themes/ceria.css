@@ -1,0 +1,29 @@
+/* Tema: Ceria — warna cerah & bulat. Cocok untuk ulang tahun anak / pesta santai. */
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&display=swap');
+:root {
+  --bg: #fffaf0; --bg-alt: #fff0d9; --surface: #ffffff; --page-bg: #ffe1b8;
+  --ink: #2d2357; --muted: #6d6690; --accent: #ff6b4a; --accent-ink: #ffffff;
+  --line: rgba(45, 35, 87, .14);
+  --font-display: 'Fredoka', system-ui, sans-serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+  --font-names: 'Fredoka', system-ui, sans-serif;
+  --radius: 22px;
+}
+.cover { --cover-bg:
+  radial-gradient(circle at 12% 18%, #ffd23f 0 26px, transparent 27px),
+  radial-gradient(circle at 88% 12%, #3bceac 0 18px, transparent 19px),
+  radial-gradient(circle at 82% 82%, #ee4266 0 30px, transparent 31px),
+  radial-gradient(circle at 15% 88%, #7b6cf6 0 20px, transparent 21px), #fffaf0; }
+.cover .names, .hero .names { font-weight: 700; color: var(--accent); }
+.cover-inner.on-photo, .cover-inner.on-photo * { color: #fff; }
+.ornament { height: 14px; width: 150px; margin: 0 auto 16px;
+  background: repeating-linear-gradient(90deg, #ffd23f 0 14px, #3bceac 14px 28px, #ee4266 28px 42px, #7b6cf6 42px 56px);
+  border-radius: 999px; }
+.ornament.bottom { margin: 22px auto 0; }
+.sec-title { font-weight: 600; }
+.card { box-shadow: 0 4px 0 var(--line); }
+.btn { box-shadow: 0 4px 0 #c94a2f; }
+.btn.ghost { box-shadow: inset 0 0 0 2px var(--line); }
+.countdown div { background: #ffd23f; }
+.pass-top { background: #7b6cf6; }
+.host .photo { border-radius: 50%; width: 160px; height: 160px; border: 6px solid #ffd23f; }

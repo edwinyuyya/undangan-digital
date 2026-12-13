@@ -1,0 +1,25 @@
+/* Tema: Elegan — gading, emas tua, serif klasik. Cocok untuk pernikahan formal. */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Jost:wght@400;500;600&family=Pinyon+Script&display=swap');
+:root {
+  --bg: #fbf8f2; --bg-alt: #f3ede1; --surface: #fffdf8; --page-bg: #e9e1d2;
+  --ink: #2f2a24; --muted: #85796a; --accent: #9b7b45; --accent-ink: #fffdf8;
+  --line: rgba(155, 123, 69, .25);
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Jost', system-ui, sans-serif;
+  --font-names: 'Pinyon Script', 'Cormorant Garamond', cursive;
+  --radius: 4px;
+}
+.cover { --cover-bg: radial-gradient(ellipse at top, #fffdf8, #f3ede1 70%); }
+.cover-inner.on-photo, .cover-inner.on-photo .eyebrow, .cover-inner.on-photo .date-line, .cover-inner.on-photo small, .cover-inner.on-photo .note { color: #fff; }
+.cover-inner.on-photo .to-box { border-color: rgba(255,255,255,.4); }
+.ornament { height: 34px; margin: 0 auto 18px; width: 200px;
+  background:
+    linear-gradient(var(--accent), var(--accent)) center/70px 1px no-repeat,
+    radial-gradient(circle, var(--accent) 3px, transparent 3.5px) center/14px 14px no-repeat;
+  opacity: .8; }
+.ornament.bottom { margin: 26px auto 0; }
+.card { border: 1px solid var(--line); box-shadow: none; }
+.btn { border-radius: 2px; letter-spacing: .12em; text-transform: uppercase; font-size: 13px; font-weight: 500; }
+.sec-title { font-weight: 600; letter-spacing: .02em; }
+.host .photo { border: 1px solid var(--line); padding: 6px; background-clip: content-box; }
+.pass-top { background: #2f2a24; }

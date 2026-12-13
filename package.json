@@ -1,0 +1,20 @@
+{
+  "name": "undangan-digital",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Prototipe platform undangan digital: undangan personal, RSVP, kursi, QR check-in, amplop, souvenir.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "seed": "node --disable-warning=ExperimentalWarning src/seed.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "dependencies": {
+    "express": "^4.22.3",
+    "jsqr": "^1.4.0",
+    "qrcode": "^1.5.4"
+  }
+}

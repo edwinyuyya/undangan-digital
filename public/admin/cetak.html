@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cetak — Undangan Digital</title>
+<style>
+  body { font: 13px/1.4 system-ui, sans-serif; margin: 0; color: #111; background: #eee; }
+  .bar { background: #fff; padding: 12px 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid #ddd; position: sticky; top: 0; }
+  .bar input, .bar select { padding: 6px 8px; border: 1px solid #ccc; border-radius: 6px; }
+  .bar button { padding: 7px 14px; border-radius: 6px; border: 0; background: #1f5f4a; color: #fff; cursor: pointer; }
+  .sheet { background: #fff; width: 210mm; margin: 16px auto; padding: 10mm; display: grid; gap: 4mm; }
+  .qr { grid-template-columns: repeat(3, 1fr); }
+  .amplop { grid-template-columns: repeat(5, 1fr); }
+  .card { border: 1px dashed #bbb; border-radius: 3mm; padding: 4mm; text-align: center; break-inside: avoid; }
+  .card img { width: 32mm; height: 32mm; margin: 2mm auto; display: block; }
+  .amplop .card img { width: 24mm; height: 24mm; }
+  .card b { display: block; font-size: 12px; }
+  .card .code { font: 600 12px ui-monospace, monospace; letter-spacing: .15em; }
+  .card small { color: #666; display: block; }
+  .meja { grid-template-columns: 1fr 1fr; }
+  .meja .card { text-align: left; }
+  .meja h3 { margin: 0 0 4px; font-size: 16px; }
+  .meja ol { margin: 6px 0 0; padding-left: 18px; }
+  .meja li { padding: 1px 0; }
+  @media print { body { background: #fff; } .bar { display: none; } .sheet { margin: 0; width: auto; padding: 0; } @page { size: A4; margin: 10mm; } }
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<div id="out"></div>
+<script>
+(async () => {
+  const q = new URLSearchParams(location.search);
+  const id = q.get('id'), jenis = q.get('jenis') || 'qr';
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const get = async p => { const r = await fetch('/api/admin/events/' + id + p); if (!r.ok) throw new Error((await r.json()).error); return r.json(); };
+  const bar = document.getElementById('bar'), out = document.getElementById('out');
+  try {
+    const ev = await get('');
+    const CAT = { reguler: 'Reguler', vip: 'VIP', vvip: 'VVIP', keluarga: 'Keluarga' };
+    if (jenis === 'amplop') {
+      const from = parseInt(q.get('dari') || '1', 10), count = Math.min(500, parseInt(q.get('jumlah') || '100', 10));
+      bar.innerHTML = `<b>Stiker amplop — ${esc(ev.title)}</b> Mulai no. <input id="dari" type="number" value="${from}" style="width:80px"> jumlah <input id="jumlah" type="number" value="${count}" style="width:80px">
+        <button id="go">Perbarui</button><button onclick="print()">Cetak</button>
+        <span style="color:#666">Tempel di amplop saat tamu datang, lalu scan di menu "Amplop" pada scanner.</span>`;
+      document.getElementById('go').onclick = () => { q.set('dari', dari.value); q.set('jumlah', jumlah.value); location.search = q; };
+      out.innerHTML = `<div class="sheet amplop">${Array.from({ length: count }, (_, i) => {
+        const no = 'AMP-' + String(from + i).padStart(4, '0');
+        return `<div class="card"><img src="/qr/${no}.svg" alt=""><div class="code">${no}</div><small>${esc(ev.content.display_names || ev.title)}</small></div>`;
+      }).join('')}</div>`;
+    } else if (jenis === 'meja') {
+      const [tables, guests] = await Promise.all([get('/tables'), get('/guests')]);
+      bar.innerHTML = `<b>Daftar meja — ${esc(ev.title)}</b><button onclick="print()">Cetak</button>`;
+      const by = t => guests.filter(g => g.table_id === t.id && g.rsvp_status !== 'tidak');
+      out.innerHTML = `<div class="sheet meja">${tables.map(t => `<div class="card"><h3>${esc(t.name)}</h3><small>${esc(t.zone)} · ${t.seats_needed}/${t.capacity} kursi</small>
+        <ol>${by(t).map(g => `<li>${esc(g.name)} (${g.rsvp_status === 'hadir' ? g.rsvp_pax : g.pax_quota})</li>`).join('')}</ol></div>`).join('')}</div>`;
+    } else {
+      const guests = await get('/guests' + (q.get('category') ? '?category=' + encodeURIComponent(q.get('category')) : ''));
+      bar.innerHTML = `<b>Kartu QR tamu — ${esc(ev.title)}</b> <select id="cat"><option value="">Semua kategori</option>${Object.entries(CAT).map(([k, v]) => `<option value="${k}" ${q.get('category') === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+        <button onclick="print()">Cetak</button><span style="color:#666">Untuk tamu yang menerima undangan cetak / tidak memakai HP.</span>`;
+      document.getElementById('cat').onchange = e => { q.set('category', e.target.value); location.search = q; };
+      out.innerHTML = `<div class="sheet qr">${guests.map(g => `<div class="card"><small>${esc(ev.content.display_names || ev.title)}</small>
+        <img src="/qr/${g.code}.svg" alt=""><b>${esc(g.name)}</b><div class="code">${g.code}</div>
+        <small>${esc(CAT[g.category])} · ${g.pax_quota} org${g.table_name ? ' · ' + esc(g.table_name) : ''}</small></div>`).join('')}</div>`;
+    }
+  } catch (e) { out.innerHTML = `<p style="padding:20px">${esc(e.message)} — <a href="/admin">login dulu</a></p>`; }
+})();
+</script>
+</body>
+</html>
