@@ -10,11 +10,6 @@
   included_files = ["public/invite/invite.html", "public/themes/*.css", "netlify/database/migrations/*.sql"]
 
 [[redirects]]
-  from = "/"
-  to = "/admin/"
-  status = 302
-
-[[redirects]]
   from = "/admin"
   to = "/admin/index.html"
   status = 200

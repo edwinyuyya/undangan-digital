@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Undangan Digital · Undangan yang juga mengatur tamu Anda</title>
+<meta name="description" content="Undangan digital untuk pernikahan, ulang tahun, dan acara keluarga. Link pribadi per tamu berisi nama, meja, dan jumlah orang. Satu QR untuk check-in, amplop, dan souvenir.">
+<meta property="og:title" content="Undangan yang juga mengatur tamu Anda">
+<meta property="og:description" content="Link pribadi per tamu, kuota rombongan, meja, dan satu QR untuk check-in, amplop, dan souvenir.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="/site/img/og.jpg">
+<meta name="theme-color" content="#F7F3EE">
+<link rel="icon" href="/site/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vendor/phosphor/style.css">
+<link rel="stylesheet" href="/site/site.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#utama">Langsung ke konten</a>
+
+<!-- Pembuka: kartu undangan kertas yang diremas, lalu muncul undangan digital -->
+<div class="intro" id="intro" aria-hidden="true">
+  <canvas class="intro-canvas" id="introCanvas"></canvas>
+  <div class="intro-shadow" id="introShadow"></div>
+  <p class="intro-line" id="introLine1">Undangan kertas dibaca sekali, lalu disimpan di laci.</p>
+  <p class="intro-line" id="introLine2">Undangan digital ikut bekerja sampai hari H.</p>
+  <button class="intro-skip" id="introSkip" type="button">Lewati <i class="ph ph-arrow-right"></i></button>
+</div>
+
+<header class="nav-wrap">
+  <nav class="nav" aria-label="Navigasi utama">
+    <a class="brand" href="/" aria-current="page"><span class="brand-mark" aria-hidden="true"></span>Undangan Digital</a>
+    <div class="nav-links">
+      <a href="#dashboard">Dashboard</a>
+      <a href="#hari-h">Hari H</a>
+      <a href="#tema">Tema</a>
+      <a href="#paket">Paket</a>
+      <a href="#tanya">Tanya jawab</a>
+    </div>
+    <a class="btn btn-sm btn-dark nav-cta" data-wa href="#kontak"><i class="ph ph-whatsapp-logo"></i>Konsultasi</a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Buka menu"><span></span><span></span></button>
+  </nav>
+</header>
+<div class="menu" id="menu" hidden>
+  <a href="#dashboard">Dashboard</a>
+  <a href="#hari-h">Hari H</a>
+  <a href="#tema">Tema</a>
+  <a href="#paket">Paket</a>
+  <a href="#tanya">Tanya jawab</a>
+  <a class="btn btn-dark" data-wa href="#kontak"><i class="ph ph-whatsapp-logo"></i>Konsultasi lewat WhatsApp</a>
+</div>
+
+<main id="utama">
+
+<!-- HERO -->
+<section class="hero" aria-labelledby="heroTitle">
+  <div class="hero-copy">
+    <p class="eyebrow hero-in">Pernikahan · Ulang tahun · Syukuran</p>
+    <h1 class="heading-1 hero-title hero-in" id="heroTitle">Undangan yang juga <br class="br-lg">mengatur tamu Anda</h1>
+    <p class="body-3 hero-sub hero-in">Setiap tamu menerima link pribadi berisi namanya, meja, dan jumlah orang yang boleh dibawa. Di lokasi, satu QR dipakai untuk check-in, mencatat amplop, dan menukar souvenir.</p>
+    <div class="hero-actions hero-in">
+      <a class="btn btn-dark btn-lg" data-wa href="#kontak"><i class="ph ph-whatsapp-logo"></i>Konsultasi lewat WhatsApp</a>
+    </div>
+    <p class="caption-2 hero-proof hero-in"><i class="ph ph-hand-pointing"></i>Undangan di HP ini adalah demo sungguhan. Silakan dibuka dan dicoba.</p>
+  </div>
+
+  <div class="hero-stage">
+    <div class="phone-tilt" id="phoneTilt">
+      <div class="phone" id="heroPhone">
+        <div class="phone-screen">
+          <iframe id="heroFrame" title="Contoh undangan digital pernikahan Raka dan Sinta" data-src="/i/raka-sinta?preview=1" loading="lazy"></iframe>
+          <div class="phone-loading" aria-hidden="true"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+      <div class="chip chip-a"><i class="ph ph-armchair"></i><span><b>Meja 7</b> · VIP</span></div>
+      <div class="chip chip-b"><i class="ph ph-users-three"></i><span>RSVP <b>3 dari 4</b> orang</span></div>
+      <div class="chip chip-c"><i class="ph ph-qr-code"></i><span>QR masuk siap</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- MASALAH -->
+<section class="pain reveal" aria-labelledby="painTitle">
+  <h2 class="heading-3" id="painTitle">Yang sering terjadi di meja penerima tamu</h2>
+  <ul class="pain-list">
+    <li><span class="pain-n">01</span><p class="body-3">Antrean panjang di buku tamu, sementara keluarga sibuk menyalami.</p></li>
+    <li><span class="pain-n">02</span><p class="body-3">Undangan untuk dua orang datang berlima. Kursi di meja VIP habis.</p></li>
+    <li><span class="pain-n">03</span><p class="body-3">Amplop menumpuk tanpa nama. Keluarga tidak tahu harus berterima kasih ke siapa.</p></li>
+    <li><span class="pain-n">04</span><p class="body-3">Souvenir diambil dua kali, tamu terakhir pulang dengan tangan kosong.</p></li>
+  </ul>
+</section>
+
+<!-- DASHBOARD: scroll bercerita -->
+<section class="story" id="dashboard" aria-labelledby="storyTitle">
+  <div class="story-head reveal">
+    <p class="eyebrow">Dashboard keluarga</p>
+    <h2 class="heading-2" id="storyTitle">Semua diatur dari satu layar</h2>
+    <p class="body-3 muted">Gulir pelan pelan. Dashboard di bawah ini mengisi dirinya sendiri, persis seperti saat Anda menyiapkan acara.</p>
+  </div>
+
+  <div class="story-pin" id="storyPin">
+    <div class="story-steps" id="storySteps">
+      <article class="step is-on" data-step="0">
+        <span class="step-n">1</span>
+        <h3 class="heading-5">Isi data acara</h3>
+        <p class="body-6 muted">Nama, tanggal, lokasi, dan peta. Bisa diubah kapan saja, undangan ikut berubah.</p>
+      </article>
+      <article class="step" data-step="1">
+        <span class="step-n">2</span>
+        <h3 class="heading-5">Atur tamu dan kuota</h3>
+        <p class="body-6 muted">Tentukan kategori, meja, dan jumlah orang per undangan. Daftar tamu bisa diimpor dari Excel.</p>
+      </article>
+      <article class="step" data-step="2">
+        <span class="step-n">3</span>
+        <h3 class="heading-5">Pilih tema</h3>
+        <p class="body-6 muted">Ganti warna dan nuansa tanpa mengubah isi. Pratinjau langsung terlihat.</p>
+      </article>
+      <article class="step" data-step="3">
+        <span class="step-n">4</span>
+        <h3 class="heading-5">Kirim lewat WhatsApp</h3>
+        <p class="body-6 muted">Satu tombol per tamu, pesan sudah berisi nama dan link pribadinya. Anda bisa melihat siapa yang sudah membuka.</p>
+      </article>
+    </div>
+
+    <div class="story-stage">
+      <div class="dash" id="dash" aria-hidden="true">
+        <div class="dash-bar"><i></i><i></i><i></i><span>Pengaturan acara · Raka &amp; Sinta</span></div>
+        <div class="dash-body">
+          <aside class="dash-side">
+            <span class="ds-item is-on" data-side="0"><i class="ph ph-calendar-blank"></i>Acara</span>
+            <span class="ds-item" data-side="1"><i class="ph ph-users-three"></i>Tamu</span>
+            <span class="ds-item" data-side="2"><i class="ph ph-palette"></i>Tema</span>
+            <span class="ds-item" data-side="3"><i class="ph ph-paper-plane-tilt"></i>Kirim</span>
+          </aside>
+          <div class="dash-main">
+
+            <!-- Adegan 1: data acara -->
+            <div class="scene" data-scene="0">
+              <p class="title-4">Data acara</p>
+              <label class="f"><span>Nama mempelai</span><div class="f-in"><span class="type" data-text="Raka &amp; Sinta"></span><i class="caret"></i></div></label>
+              <div class="f-row">
+                <label class="f"><span>Tanggal</span><div class="f-in"><span class="type" data-text="Minggu, 14 Februari 2027"></span></div></label>
+                <label class="f"><span>Jam</span><div class="f-in"><span class="type" data-text="11.00 WIB"></span></div></label>
+              </div>
+              <label class="f"><span>Lokasi</span><div class="f-in"><span class="type" data-text="Gedung Serbaguna Melati, Malang"></span></div></label>
+              <div class="map"><span class="pin"><i class="ph ph-map-pin"></i></span><span class="map-road r1"></span><span class="map-road r2"></span><span class="map-road r3"></span></div>
+              <div class="tg-row">
+                <span class="tg" data-tg><i></i></span><span class="body-6">Tampilkan peta dan tombol kalender</span>
+              </div>
+            </div>
+
+            <!-- Adegan 2: tamu & kuota -->
+            <div class="scene" data-scene="1">
+              <p class="title-4">Tamu <span class="count-pill"><b data-count="148">0</b> undangan</span></p>
+              <div class="guest">
+                <div class="g-row"><span class="av av1">KH</span><span class="g-name">Keluarga Bpk. Hadi</span><span class="tag tag-gold">VIP</span></div>
+                <div class="g-row"><span class="av av2">RK</span><span class="g-name">Rekan Kantor Sinta</span><span class="tag">Reguler</span></div>
+                <div class="g-row g-edit"><span class="av av3">AP</span><span class="g-name">Ayu Puspita</span><span class="tag tag-sage">Pihak wanita</span></div>
+              </div>
+              <div class="quota">
+                <div class="quota-head"><span class="body-6">Jumlah orang untuk Ayu Puspita</span><b class="quota-val" id="quotaVal">1 orang</b></div>
+                <div class="slider"><span class="slider-fill" id="sliderFill"></span><span class="slider-knob" id="sliderKnob"></span></div>
+              </div>
+              <div class="seats">
+                <div class="seats-head"><span class="body-6">Meja 7</span><span class="caption-5 muted">10 kursi</span></div>
+                <div class="seat-grid" id="seatGrid"></div>
+              </div>
+            </div>
+
+            <!-- Adegan 3: tema -->
+            <div class="scene" data-scene="2">
+              <p class="title-4">Tema undangan</p>
+              <div class="theme-pick">
+                <div class="swatches">
+                  <button class="sw" data-sw="0" tabindex="-1"><span style="background:#2F2A24"></span><span style="background:#A68A5B"></span><em>Elegan</em></button>
+                  <button class="sw" data-sw="1" tabindex="-1"><span style="background:#5F7A5E"></span><span style="background:#C08262"></span><em>Botani</em></button>
+                  <button class="sw" data-sw="2" tabindex="-1"><span style="background:#FF6B4A"></span><span style="background:#3DCFAE"></span><em>Ceria</em></button>
+                  <span class="sw-ring" id="swRing"></span>
+                </div>
+                <div class="mini-phone">
+                  <img src="/site/img/tema-elegan.webp" alt="" data-theme-img="0">
+                  <img src="/site/img/tema-botani.webp" alt="" data-theme-img="1">
+                  <img src="/site/img/tema-ceria.webp" alt="" data-theme-img="2">
+                </div>
+              </div>
+            </div>
+
+            <!-- Adegan 4: kirim -->
+            <div class="scene" data-scene="3">
+              <p class="title-4">Kirim undangan</p>
+              <div class="send">
+                <div class="s-row"><span class="g-name">Keluarga Bpk. Hadi</span><span class="s-btn"><i class="ph ph-whatsapp-logo"></i><em>Kirim</em></span></div>
+                <div class="s-row"><span class="g-name">Rekan Kantor Sinta</span><span class="s-btn"><i class="ph ph-whatsapp-logo"></i><em>Kirim</em></span></div>
+                <div class="s-row"><span class="g-name">Ayu Puspita</span><span class="s-btn"><i class="ph ph-whatsapp-logo"></i><em>Kirim</em></span></div>
+                <div class="s-row"><span class="g-name">Teman SMA Sinta</span><span class="s-btn"><i class="ph ph-whatsapp-logo"></i><em>Kirim</em></span></div>
+              </div>
+              <div class="send-stats">
+                <div><span class="caption-5 muted">Terkirim</span><b><span data-count="137">0</span><small>/148</small></b><span class="bar"><i id="barSent"></i></span></div>
+                <div><span class="caption-5 muted">Sudah dibuka</span><b><span data-count="96">0</span></b><span class="bar"><i id="barOpen"></i></span></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      <div class="float-card fc-wa" aria-hidden="true">
+        <i class="ph ph-whatsapp-logo"></i>
+        <div><b class="body-5">Kepada Ayu Puspita</b><span class="caption-5">Kami mengundang Anda... undangan.id/i/raka-sinta/K7PQ2M</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TAGLINE -->
+<section class="tagline" aria-label="Ringkasan">
+  <p class="heading-2 tagline-text" id="tagline">Satu link untuk setiap tamu. Satu QR untuk pintu masuk, amplop, dan souvenir. Keluarga cukup menyambut tamu.</p>
+</section>
+
+<!-- HARI H: ubin animasi -->
+<section class="day" id="hari-h" aria-labelledby="dayTitle">
+  <div class="sec-head reveal">
+    <p class="eyebrow">Hari H</p>
+    <h2 class="heading-2" id="dayTitle">Penerima tamu cukup memegang HP</h2>
+    <p class="body-3 muted">Tidak perlu aplikasi khusus. Petugas membuka link scanner, memasukkan PIN, dan mulai memindai.</p>
+  </div>
+
+  <div class="bento">
+    <article class="tile t-sage tile-scan reveal" aria-labelledby="t1">
+      <div class="tile-art" aria-hidden="true">
+        <div class="scan-phone">
+          <div class="scan-view"><div class="qr" id="qrArt"></div><span class="scan-line"></span><span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span></div>
+          <div class="scan-card">
+            <span class="caption-3 ok-txt">Undangan valid</span>
+            <b class="body-4">Keluarga Bpk. Hadi</b>
+            <div class="scan-meta"><span>Meja <b>7</b></span><span>Kuota <b>5</b></span></div>
+            <span class="scan-btn">Check-in</span>
+          </div>
+        </div>
+        <div class="counter"><span class="caption-5 muted">Sudah datang</span><b class="counter-num"><span class="odo" id="odo">212</span> orang</b></div>
+      </div>
+      <div class="tile-copy"><h3 class="title-2" id="t1">Check-in dalam dua detik</h3><p class="body-6 muted">QR tamu dipindai, nama, meja, dan kuota langsung terlihat. QR yang sama tidak bisa dipakai masuk dua kali.</p></div>
+    </article>
+
+    <article class="tile t-rose tile-env reveal" aria-labelledby="t2">
+      <div class="tile-art" aria-hidden="true">
+        <div class="env">
+          <div class="env-body"><span class="env-flap"></span><span class="sticker">AMP-0142</span></div>
+          <svg class="env-arrow" viewBox="0 0 120 60" fill="none"><path d="M6 50 C 30 10, 80 4, 112 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M104 14 L113 22 L102 27" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="env-card">
+            <span class="caption-5 muted">Amplop dari</span>
+            <b class="body-4">Rekan Kantor Sinta</b>
+            <span class="env-amt">Rp<span data-count="1500000" data-rp>0</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="tile-copy"><h3 class="title-2" id="t2">Amplop tidak lagi tanpa nama</h3><p class="body-6 muted">Tempel stiker bernomor, pindai bersama QR tamu. Rekap per pihak pria dan wanita, termasuk transfer.</p></div>
+    </article>
+
+    <article class="tile t-sand tile-souv reveal" aria-labelledby="t3">
+      <div class="tile-art" aria-hidden="true">
+        <div class="souv">
+          <div class="sv-row sv-ok"><i class="ph ph-gift"></i><span>Ayu Puspita</span><em>Diambil</em></div>
+          <div class="sv-row sv-ok"><i class="ph ph-gift"></i><span>Keluarga Ibu Sri</span><em>Diambil</em></div>
+          <div class="sv-row sv-no"><i class="ph ph-gift"></i><span>Ayu Puspita</span><em>Sudah diambil 19.42</em></div>
+        </div>
+      </div>
+      <div class="tile-copy"><h3 class="title-2" id="t3">Souvenir sekali per undangan</h3><p class="body-6 muted">Scanner menolak penukaran kedua dan menunjukkan jam pengambilan pertama.</p></div>
+    </article>
+
+    <article class="tile t-dusk tile-tv reveal" aria-labelledby="t4">
+      <div class="tile-art" aria-hidden="true">
+        <div class="tv">
+          <div class="tv-screen">
+            <span class="caption-5 tv-k">Selamat datang</span>
+            <div class="tv-names"><b>Bpk. Ir. Bambang Sutejo</b><b>Keluarga Ibu Sri</b><b>Rekan Kantor PT Nusantara</b></div>
+            <span class="caption-5 tv-k">Silakan menuju Meja 3</span>
+          </div>
+          <span class="tv-foot"></span>
+        </div>
+      </div>
+      <div class="tile-copy"><h3 class="title-2" id="t4">Layar sambutan di pintu masuk</h3><p class="body-6 muted">Nama tamu yang baru check-in tampil di TV atau proyektor, lengkap dengan mejanya.</p></div>
+    </article>
+
+    <article class="tile t-ivory tile-stats reveal" aria-labelledby="t5">
+      <div class="tile-art" aria-hidden="true">
+        <div class="stats">
+          <div class="st"><span class="caption-5 muted">RSVP hadir</span><b data-count="118">0</b></div>
+          <div class="st"><span class="caption-5 muted">Sudah datang</span><b data-count="97">0</b></div>
+          <div class="st"><span class="caption-5 muted">Souvenir</span><b data-count="84">0</b></div>
+          <div class="bars"><i style="--h:.42"></i><i style="--h:.58"></i><i style="--h:.35"></i><i style="--h:.71"></i><i style="--h:.93"></i><i style="--h:.66"></i><i style="--h:.48"></i><i style="--h:.27"></i></div>
+        </div>
+      </div>
+      <div class="tile-copy"><h3 class="title-2" id="t5">Keluarga memantau dari mana saja</h3><p class="body-6 muted">Siapa yang sudah membuka undangan, RSVP, datang, dan memberi hadiah, terlihat saat itu juga.</p></div>
+    </article>
+  </div>
+</section>
+
+<!-- TEMA -->
+<section class="themes" id="tema" aria-labelledby="themeTitle">
+  <div class="sec-head reveal">
+    <p class="eyebrow">Tema</p>
+    <h2 class="heading-2" id="themeTitle">Tiga nuansa awal, bisa disesuaikan</h2>
+    <p class="body-3 muted">Warna, huruf, dan ornamen mengikuti selera Anda. Fiturnya tetap sama di setiap tema.</p>
+  </div>
+  <div class="theme-row">
+    <a class="theme-card reveal" href="/i/raka-sinta?preview=1&amp;theme=elegan" target="_blank" rel="noopener">
+      <div class="tc-img"><img src="/site/img/tema-elegan.webp" alt="Sampul undangan tema Elegan dengan huruf sambung dan aksen emas" loading="lazy" width="520" height="787"></div>
+      <div class="tc-meta"><span class="title-2">Elegan</span><span class="caption-2 muted">Pernikahan formal</span></div>
+    </a>
+    <a class="theme-card reveal" href="/i/raka-sinta?preview=1&amp;theme=botani" target="_blank" rel="noopener">
+      <div class="tc-img"><img src="/site/img/tema-botani.webp" alt="Sampul undangan tema Botani bernuansa hijau daun" loading="lazy" width="520" height="787"></div>
+      <div class="tc-meta"><span class="title-2">Botani</span><span class="caption-2 muted">Garden party, intimate wedding</span></div>
+    </a>
+    <a class="theme-card reveal" href="/i/ultah-kirana-5?preview=1&amp;theme=ceria" target="_blank" rel="noopener">
+      <div class="tc-img"><img src="/site/img/tema-ceria.webp" alt="Sampul undangan tema Ceria untuk ulang tahun anak" loading="lazy" width="520" height="787"></div>
+      <div class="tc-meta"><span class="title-2">Ceria</span><span class="caption-2 muted">Ulang tahun anak</span></div>
+    </a>
+  </div>
+</section>
+
+<!-- FITUR LENGKAP -->
+<section class="feats reveal" aria-labelledby="featTitle">
+  <h2 class="heading-4" id="featTitle">Yang juga sudah termasuk</h2>
+  <ul class="feat-list">
+    <li><i class="ph ph-identification-card"></i><span class="body-5">Kartu masuk dengan QR di setiap undangan</span></li>
+    <li><i class="ph ph-users-three"></i><span class="body-5">Kategori tamu: reguler, VIP, keluarga, pihak pria atau wanita</span></li>
+    <li><i class="ph ph-armchair"></i><span class="body-5">Nomor meja dan sesi acara per tamu</span></li>
+    <li><i class="ph ph-gift"></i><span class="body-5">Rekening dan alamat kado per pihak</span></li>
+    <li><i class="ph ph-chat-circle-text"></i><span class="body-5">Buku ucapan yang bisa dimoderasi</span></li>
+    <li><i class="ph ph-calendar-blank"></i><span class="body-5">Simpan ke kalender HP</span></li>
+    <li><i class="ph ph-printer"></i><span class="body-5">Cetak kartu QR, stiker amplop, dan daftar meja</span></li>
+    <li><i class="ph ph-lock-simple"></i><span class="body-5">Akses dengan PIN untuk keluarga dan petugas</span></li>
+  </ul>
+</section>
+
+<!-- CARA PESAN -->
+<section class="how" aria-labelledby="howTitle">
+  <div class="sec-head reveal">
+    <p class="eyebrow">Cara pesan</p>
+    <h2 class="heading-2" id="howTitle">Tiga langkah sampai undangan terkirim</h2>
+  </div>
+  <ol class="how-list">
+    <li class="reveal"><span class="how-n">1</span><h3 class="title-1">Ceritakan acaranya</h3><p class="body-6 muted">Kirim tanggal, lokasi, dan daftar tamu lewat WhatsApp. Format Excel atau Google Sheets boleh.</p></li>
+    <li class="reveal"><span class="how-n">2</span><h3 class="title-1">Periksa draf</h3><p class="body-6 muted">Kami siapkan undangan dan dashboard. Anda cek isi, tema, dan pembagian meja sebelum dikirim.</p></li>
+    <li class="reveal"><span class="how-n">3</span><h3 class="title-1">Kirim dan sambut tamu</h3><p class="body-6 muted">Link pribadi dikirim ke setiap tamu. Di hari H, petugas tinggal membuka scanner di HP.</p></li>
+  </ol>
+</section>
+
+<!-- PAKET -->
+<section class="plans" id="paket" aria-labelledby="planTitle">
+  <div class="sec-head reveal">
+    <p class="eyebrow">Paket</p>
+    <h2 class="heading-2" id="planTitle">Pilih sesuai kebutuhan acara</h2>
+    <p class="body-3 muted">Harga menyesuaikan jumlah tamu dan tema. Tanyakan lewat WhatsApp, kami balas dengan rincian.</p>
+  </div>
+  <div class="plan-row">
+    <article class="plan reveal">
+      <h3 class="heading-6">Undangan</h3>
+      <p class="caption-2 muted">Untuk acara yang cukup dengan RSVP</p>
+      <p class="plan-price" data-price="undangan">Tanya harga</p>
+      <ul>
+        <li><i class="ph ph-check"></i>Link pribadi untuk setiap tamu</li>
+        <li><i class="ph ph-check"></i>RSVP dengan batas jumlah orang</li>
+        <li><i class="ph ph-check"></i>Buku ucapan dan info hadiah</li>
+        <li><i class="ph ph-check"></i>Tombol kirim WhatsApp per tamu</li>
+      </ul>
+      <a class="btn btn-line" data-wa data-wa-plan="Undangan" href="#kontak">Tanya paket ini</a>
+    </article>
+    <article class="plan plan-main reveal">
+      <span class="plan-badge caption-3">Paling sering dipilih</span>
+      <h3 class="heading-6">Undangan dan check-in</h3>
+      <p class="caption-2 muted">Untuk resepsi dengan meja dan kategori tamu</p>
+      <p class="plan-price" data-price="checkin">Tanya harga</p>
+      <ul>
+        <li><i class="ph ph-check"></i>Semua isi paket Undangan</li>
+        <li><i class="ph ph-check"></i>Scanner QR untuk penerima tamu</li>
+        <li><i class="ph ph-check"></i>Kategori, meja, dan sesi per tamu</li>
+        <li><i class="ph ph-check"></i>Layar sambutan dan dashboard keluarga</li>
+      </ul>
+      <a class="btn btn-dark" data-wa data-wa-plan="Undangan dan check-in" href="#kontak">Tanya paket ini</a>
+    </article>
+    <article class="plan reveal">
+      <h3 class="heading-6">Lengkap</h3>
+      <p class="caption-2 muted">Untuk acara besar dengan amplop dan souvenir</p>
+      <p class="plan-price" data-price="lengkap">Tanya harga</p>
+      <ul>
+        <li><i class="ph ph-check"></i>Semua isi paket Undangan dan check-in</li>
+        <li><i class="ph ph-check"></i>Pencatatan amplop dengan stiker bernomor</li>
+        <li><i class="ph ph-check"></i>Penukaran souvenir dengan QR</li>
+        <li><i class="ph ph-check"></i>Rekap hadiah per pihak</li>
+      </ul>
+      <a class="btn btn-line" data-wa data-wa-plan="Lengkap" href="#kontak">Tanya paket ini</a>
+    </article>
+  </div>
+</section>
+
+<!-- DEMO -->
+<section class="demo reveal" aria-labelledby="demoTitle">
+  <div class="demo-copy">
+    <h2 class="heading-4" id="demoTitle">Coba sendiri sebelum memesan</h2>
+    <p class="body-6 muted">Semua halaman ini memakai data contoh. Silakan dicoba di HP.</p>
+  </div>
+  <div class="demo-links">
+    <a href="/i/raka-sinta?preview=1" target="_blank" rel="noopener"><i class="ph ph-heart"></i><span><b class="title-3">Undangan tamu</b><span class="caption-2 muted">Pernikahan Raka &amp; Sinta</span></span><i class="ph ph-arrow-up-right go"></i></a>
+    <a href="/scan/raka-sinta" target="_blank" rel="noopener"><i class="ph ph-scan"></i><span><b class="title-3">Scanner petugas</b><span class="caption-2 muted">PIN 111111</span></span><i class="ph ph-arrow-up-right go"></i></a>
+    <a href="/layar/raka-sinta" target="_blank" rel="noopener"><i class="ph ph-television-simple"></i><span><b class="title-3">Layar sambutan</b><span class="caption-2 muted">Buka di laptop atau TV</span></span><i class="ph ph-arrow-up-right go"></i></a>
+    <a href="/admin" target="_blank" rel="noopener"><i class="ph ph-chart-bar"></i><span><b class="title-3">Dashboard keluarga</b><span class="caption-2 muted">Pilih Klien, kode raka-sinta, PIN 222222</span></span><i class="ph ph-arrow-up-right go"></i></a>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="tanya" aria-labelledby="faqTitle">
+  <div class="sec-head reveal">
+    <p class="eyebrow">Tanya jawab</p>
+    <h2 class="heading-2" id="faqTitle">Yang biasanya ditanyakan</h2>
+  </div>
+  <div class="faq-list">
+    <details class="reveal"><summary class="title-2">Apakah tamu perlu memasang aplikasi?</summary><p class="body-6 muted">Tidak. Undangan dibuka lewat link di browser HP. Petugas penerima tamu juga cukup membuka link scanner.</p></details>
+    <details class="reveal"><summary class="title-2">Bagaimana kalau tamu lupa membawa QR?</summary><p class="body-6 muted">Petugas bisa mencari nama tamu di scanner, lalu check-in seperti biasa.</p></details>
+    <details class="reveal"><summary class="title-2">Bagaimana kalau sinyal di gedung lemah?</summary><p class="body-6 muted">Tamu cukup menunjukkan tangkapan layar kartu QR. Scanner petugas tetap butuh internet, jadi siapkan wifi gedung atau paket data di HP petugas.</p></details>
+    <details class="reveal"><summary class="title-2">Ada tamu yang datang tanpa undangan, bagaimana?</summary><p class="body-6 muted">Petugas bisa menambahkan tamu langsung dari scanner. Datanya ikut tercatat di dashboard.</p></details>
+    <details class="reveal"><summary class="title-2">Bisa untuk acara selain pernikahan?</summary><p class="body-6 muted">Bisa. Ulang tahun, aqiqah, syukuran, reuni, sampai acara kantor. Isi dan tema disesuaikan dengan acaranya.</p></details>
+    <details class="reveal"><summary class="title-2">Bagaimana mengirim ke ratusan tamu?</summary><p class="body-6 muted">Daftar tamu diimpor dari Excel. Di dashboard ada tombol WhatsApp per tamu dengan pesan yang sudah berisi nama dan linknya.</p></details>
+    <details class="reveal"><summary class="title-2">Apakah keluarga bisa mengubah isi undangan sendiri?</summary><p class="body-6 muted">Bisa. Keluarga mendapat akses dashboard dengan PIN untuk mengubah teks, menambah tamu, dan memantau RSVP.</p></details>
+    <details class="reveal"><summary class="title-2">Apakah data tamu aman?</summary><p class="body-6 muted">Dashboard dan scanner hanya bisa dibuka dengan PIN. Data tamu dipakai untuk acara Anda saja dan bisa dihapus setelah acara selesai.</p></details>
+  </div>
+</section>
+
+<!-- CTA AKHIR -->
+<section class="final reveal" id="kontak" aria-labelledby="finalTitle">
+  <h2 class="heading-2" id="finalTitle">Ceritakan acara Anda, <br class="br-lg">kami siapkan undangannya</h2>
+  <p class="body-3 muted">Konsultasi lewat WhatsApp tidak dipungut biaya. Sertakan tanggal acara dan perkiraan jumlah tamu.</p>
+  <a class="btn btn-dark btn-lg" data-wa href="#kontak"><i class="ph ph-whatsapp-logo"></i>Konsultasi lewat WhatsApp</a>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Undangan Digital</a>
+    <nav class="foot-links" aria-label="Tautan bawah">
+      <a href="/privasi.html">Kebijakan privasi</a>
+      <a href="/syarat.html">Syarat layanan</a>
+      <a href="/admin">Masuk dashboard</a>
+    </nav>
+    <p class="caption-5 muted">© 2026 Undangan Digital</p>
+  </div>
+</footer>
+
+<script src="/vendor/gsap.min.js"></script>
+<script src="/vendor/ScrollTrigger.min.js"></script>
+<script src="/site/site.js"></script>
+<script type="module" src="/site/intro.js"></script>
+</body>
+</html>

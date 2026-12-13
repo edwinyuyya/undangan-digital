@@ -34,7 +34,7 @@ app.use('/api', require('./src/routes/staff'));
 app.use('/', require('./src/routes/public'));
 
 const page = file => (req, res) => res.sendFile(path.join(PUBLIC, file));
-app.get('/', (req, res) => res.redirect('/admin'));
+app.get('/', page('index.html'));
 app.get('/admin', page('admin/index.html'));
 app.get('/admin/cetak', page('admin/cetak.html'));
 app.get('/scan/:slug', page('scan/index.html'));
